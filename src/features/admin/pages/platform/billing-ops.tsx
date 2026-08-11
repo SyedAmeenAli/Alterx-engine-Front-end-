@@ -37,46 +37,46 @@ export function BillingOpsQueue() {
         description="Manage failed payments, renewals, and credit requests."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Tenant</TableHead>
-              <TableHead className="text-slate-400">Issue</TableHead>
-              <TableHead className="text-slate-400">Amount</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Created At</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Tenant</TableHead>
+              <TableHead className="text-ax-text-muted">Issue</TableHead>
+              <TableHead className="text-ax-text-muted">Amount</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Created At</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : issues?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No billing issues found.
                 </TableCell>
               </TableRow>
             ) : (
               issues?.map((i) => (
-                <TableRow key={i.id} className="border-slate-800">
+                <TableRow key={i.id} className="border-ax-border">
                   <TableCell>
-                    <div className="font-medium text-slate-200">{i.tenantName}</div>
-                    <div className="text-xs text-slate-500 font-mono">{i.tenantId}</div>
+                    <div className="font-medium text-ax-text-secondary">{i.tenantName}</div>
+                    <div className="text-xs text-ax-text-muted font-mono">{i.tenantId}</div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="bg-slate-800 text-slate-300 border-slate-700 capitalize">
+                    <Badge variant="outline" className="bg-ax-surface-hover text-ax-text-secondary border-ax-border-strong capitalize">
                       {i.issue.replace("_", " ")}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className="font-medium text-slate-200">${i.amount.toFixed(2)}</span>
-                    <span className="text-xs text-slate-500 ml-1">{i.currency}</span>
+                    <span className="font-medium text-ax-text-secondary">${i.amount.toFixed(2)}</span>
+                    <span className="text-xs text-ax-text-muted ml-1">{i.currency}</span>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={
@@ -86,7 +86,7 @@ export function BillingOpsQueue() {
                       {i.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm text-slate-400">
+                  <TableCell className="text-sm text-ax-text-muted">
                     {new Date(i.createdAt).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">
@@ -105,7 +105,7 @@ export function BillingOpsQueue() {
                         </Button>
                       )}
                       {i.status === "open" && (
-                        <Button variant="ghost" size="sm" onClick={() => resolveMutation.mutate(i.id)} className="text-slate-400 hover:text-slate-300 hover:bg-slate-800">
+                        <Button variant="ghost" size="sm" onClick={() => resolveMutation.mutate(i.id)} className="text-ax-text-muted hover:text-ax-text-secondary hover:bg-ax-surface-hover">
                           Dismiss
                         </Button>
                       )}

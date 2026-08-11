@@ -20,50 +20,50 @@ export function TenantList() {
         description="Manage workspace tenants across the platform."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Name</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Plan</TableHead>
-              <TableHead className="text-slate-400 text-right">Members</TableHead>
-              <TableHead className="text-slate-400 text-right">30d Runs</TableHead>
-              <TableHead className="text-slate-400 text-right">Risk</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Name</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Plan</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Members</TableHead>
+              <TableHead className="text-ax-text-muted text-right">30d Runs</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Risk</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : tenants?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No tenants found.
                 </TableCell>
               </TableRow>
             ) : (
               tenants?.map((t) => (
-                <TableRow key={t.id} className="border-slate-800 hover:bg-slate-800/50 cursor-pointer group">
+                <TableRow key={t.id} className="border-ax-border hover:bg-ax-surface-hover/50 cursor-pointer group">
                   <TableCell>
                     <Link to={`/app/admin/tenants/${t.id}`} className="block">
-                      <div className="font-medium text-slate-200 group-hover:text-primary transition-colors">
+                      <div className="font-medium text-ax-text-secondary group-hover:text-primary transition-colors">
                         {t.name}
                       </div>
-                      <div className="text-xs text-slate-500">{t.slug}</div>
+                      <div className="text-xs text-ax-text-muted">{t.slug}</div>
                     </Link>
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={t.status} />
                   </TableCell>
                   <TableCell>
-                    <span className="capitalize text-slate-300">{t.plan}</span>
+                    <span className="capitalize text-ax-text-secondary">{t.plan}</span>
                   </TableCell>
-                  <TableCell className="text-right text-slate-300">{t.memberCount}</TableCell>
-                  <TableCell className="text-right text-slate-300">{t.runCount30d.toLocaleString()}</TableCell>
+                  <TableCell className="text-right text-ax-text-secondary">{t.memberCount}</TableCell>
+                  <TableCell className="text-right text-ax-text-secondary">{t.runCount30d.toLocaleString()}</TableCell>
                   <TableCell className="text-right">
                     <StatusBadge status={t.riskState || "normal"} />
                   </TableCell>

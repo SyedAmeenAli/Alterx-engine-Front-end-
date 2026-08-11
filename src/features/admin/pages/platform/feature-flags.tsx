@@ -27,49 +27,49 @@ export function FeatureFlagsPage() {
         description="Manage rollout of beta features and killswitches."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Feature</TableHead>
-              <TableHead className="text-slate-400">Key</TableHead>
-              <TableHead className="text-slate-400">Scope</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400 text-right">Toggle</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Feature</TableHead>
+              <TableHead className="text-ax-text-muted">Key</TableHead>
+              <TableHead className="text-ax-text-muted">Scope</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Toggle</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={5} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : flags?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={5} className="h-24 text-center text-ax-text-muted">
                   No feature flags found.
                 </TableCell>
               </TableRow>
             ) : (
               flags?.map((f) => (
-                <TableRow key={f.id} className="border-slate-800">
+                <TableRow key={f.id} className="border-ax-border">
                   <TableCell>
-                    <div className="font-medium text-slate-200">{f.name}</div>
-                    <div className="text-xs text-slate-500">{f.description}</div>
+                    <div className="font-medium text-ax-text-secondary">{f.name}</div>
+                    <div className="text-xs text-ax-text-muted">{f.description}</div>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-sm text-slate-400">{f.key}</span>
+                    <span className="font-mono text-sm text-ax-text-muted">{f.key}</span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="bg-slate-800 text-slate-300 border-slate-700 capitalize">
+                    <Badge variant="outline" className="bg-ax-surface-hover text-ax-text-secondary border-ax-border-strong capitalize">
                       {f.scope}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={
                       f.enabled ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
-                      "bg-slate-800 text-slate-400 border-slate-700"
+                      "bg-ax-surface-hover text-ax-text-muted border-ax-border-strong"
                     }>
                       {f.enabled ? "Enabled" : "Disabled"}
                     </Badge>
@@ -79,7 +79,7 @@ export function FeatureFlagsPage() {
                       variant="ghost" 
                       size="icon" 
                       onClick={() => toggleMutation.mutate({ id: f.id, enabled: !f.enabled })}
-                      className={f.enabled ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-slate-400 hover:text-slate-300 hover:bg-slate-800"}
+                      className={f.enabled ? "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" : "text-ax-text-muted hover:text-ax-text-secondary hover:bg-ax-surface-hover"}
                     >
                       {f.enabled ? <ToggleRight className="w-6 h-6" /> : <ToggleLeft className="w-6 h-6" />}
                     </Button>

@@ -1,8 +1,8 @@
 import { NavLink, useLocation } from "react-router-dom"
-import { 
-  Building2, Users, LifeBuoy, Server, AlertCircle, Shield, 
-  Activity, ScrollText, BadgeDollarSign, Store, ToggleLeft, 
-  Search, PanelLeftClose, PanelLeft, Home
+import {
+  Building2, Users, LifeBuoy, Server, AlertCircle, Shield,
+  Activity, ScrollText, BadgeDollarSign, Store, ToggleLeft,
+  Search, PanelLeftClose, PanelLeft, Home, X
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -10,6 +10,7 @@ interface AdminSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
   isMobile?: boolean;
+  onMobileClose?: () => void;
 }
 
 const navGroups = [
@@ -54,22 +55,22 @@ const navGroups = [
   }
 ]
 
-export function AdminSidebar({ collapsed, onToggle, isMobile }: AdminSidebarProps) {
+export function AdminSidebar({ collapsed, onToggle, isMobile, onMobileClose }: AdminSidebarProps) {
   const location = useLocation()
 
   return (
     <div className={cn(
-      "flex flex-col h-full bg-slate-950 text-slate-300 border-r border-slate-800 transition-all duration-300",
+      "flex flex-col h-full bg-ax-bg text-ax-text-secondary border-r border-ax-border transition-all duration-300",
       collapsed ? "w-16" : "w-64"
     )}>
       {/* Header */}
-      <div className="h-14 flex items-center justify-between px-4 border-b border-slate-800 flex-shrink-0">
+      <div className="h-14 flex items-center justify-between px-4 border-b border-ax-border flex-shrink-0">
         {!collapsed && (
           <div className="flex items-center gap-2 overflow-hidden">
             <div className="w-6 h-6 rounded bg-primary flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
               AX
             </div>
-            <span className="font-semibold text-slate-100 truncate">AlterX Admin</span>
+            <span className="font-semibold text-ax-text truncate">AlterX Admin</span>
           </div>
         )}
         {collapsed && (
@@ -78,25 +79,30 @@ export function AdminSidebar({ collapsed, onToggle, isMobile }: AdminSidebarProp
           </div>
         )}
         {!isMobile && (
-          <button 
+          <button
             onClick={onToggle}
-            className="text-slate-400 hover:text-slate-100 transition-colors hidden md:block"
+            className="text-ax-text-muted hover:text-primary transition-colors hidden md:block"
           >
             {collapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        )}
+        {isMobile && (
+          <button onClick={onMobileClose} className="text-ax-text-muted hover:text-primary transition-colors" aria-label="Close menu">
+            <X className="w-5 h-5" />
           </button>
         )}
       </div>
 
       <div className="p-3">
         <button className={cn(
-          "flex items-center gap-2 w-full bg-slate-900 border border-slate-800 rounded-md text-slate-400 hover:text-slate-200 hover:border-slate-700 transition-colors",
+          "flex items-center gap-2 w-full bg-ax-surface-1 border border-ax-border rounded-md text-ax-text-muted hover:text-ax-text-secondary hover:border-ax-border-strong transition-colors",
           collapsed ? "justify-center h-9" : "px-3 py-1.5"
         )}>
           <Search className="w-4 h-4 flex-shrink-0" />
           {!collapsed && (
             <div className="flex-1 flex items-center justify-between">
               <span className="text-sm">Search admin...</span>
-              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">⌘K</kbd>
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-ax-surface-hover border border-ax-border-strong">⌘K</kbd>
             </div>
           )}
         </button>
@@ -107,7 +113,7 @@ export function AdminSidebar({ collapsed, onToggle, isMobile }: AdminSidebarProp
         {navGroups.map((group, i) => (
           <div key={group.title} className={cn("mb-6", i === 0 && "mt-0")}>
             {!collapsed && (
-              <h3 className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+              <h3 className="px-4 text-xs font-semibold text-ax-text-muted uppercase tracking-wider mb-2">
                 {group.title}
               </h3>
             )}
@@ -121,15 +127,18 @@ export function AdminSidebar({ collapsed, onToggle, isMobile }: AdminSidebarProp
                     key={item.href}
                     to={item.href}
                     className={cn(
-                      "flex items-center gap-3 rounded-md transition-colors group relative",
-                      collapsed ? "h-10 justify-center" : "px-3 py-2 text-sm",
-                      isActive 
-                        ? "bg-primary-soft text-primary" 
-                        : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50"
+                      "flex items-center gap-3 rounded-md transition-all duration-200 ease-out group relative",
+                      collapsed ? "h-10 justify-center" : "px-3 py-2 text-sm hover:translate-x-0.5",
+                      isActive
+                        ? "bg-primary-soft text-primary font-medium"
+                        : "text-ax-text-muted hover:text-ax-text hover:bg-ax-surface-hover/50"
                     )}
                     title={collapsed ? item.name : undefined}
                   >
-                    <item.icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-primary" : "text-slate-400 group-hover:text-slate-200")} />
+                    {isActive && !collapsed && (
+                      <div className="absolute -left-2 top-[15%] h-[70%] w-0.5 rounded-r bg-primary" />
+                    )}
+                    <item.icon className={cn("w-4 h-4 flex-shrink-0 transition-colors", isActive ? "text-primary" : "text-ax-text-muted group-hover:text-primary")} />
                     {!collapsed && <span className="truncate">{item.name}</span>}
                   </NavLink>
                 )
@@ -140,13 +149,13 @@ export function AdminSidebar({ collapsed, onToggle, isMobile }: AdminSidebarProp
       </div>
       
       {/* Footer */}
-      <div className="p-3 border-t border-slate-800">
+      <div className="p-3 border-t border-ax-border">
         <NavLink
           to="/app"
           className={cn(
             "flex items-center gap-3 rounded-md transition-colors group relative",
             collapsed ? "h-10 justify-center" : "px-3 py-2 text-sm",
-            "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50"
+            "text-ax-text-muted hover:text-ax-text hover:bg-ax-surface-hover/50"
           )}
           title={collapsed ? "Exit Admin" : undefined}
         >

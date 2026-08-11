@@ -34,11 +34,11 @@ export function AdminHome() {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4 bg-slate-900 border-slate-800">
+        <Card className="p-4 bg-ax-surface-1 border-ax-border">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-slate-400">Total Tenants</p>
-              <h3 className="text-2xl font-semibold text-slate-100 mt-1">{tenants?.length || 0}</h3>
+              <p className="text-sm text-ax-text-muted">Total Tenants</p>
+              <h3 className="text-2xl font-semibold text-ax-text mt-1">{tenants?.length || 0}</h3>
             </div>
             <div className="p-2 bg-primary-soft text-primary rounded-md">
               <Building2 className="w-5 h-5" />
@@ -46,11 +46,11 @@ export function AdminHome() {
           </div>
         </Card>
 
-        <Card className="p-4 bg-slate-900 border-slate-800">
+        <Card className="p-4 bg-ax-surface-1 border-ax-border">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-slate-400">Open Incidents</p>
-              <h3 className="text-2xl font-semibold text-slate-100 mt-1">{activeIncidents.length}</h3>
+              <p className="text-sm text-ax-text-muted">Open Incidents</p>
+              <h3 className="text-2xl font-semibold text-ax-text mt-1">{activeIncidents.length}</h3>
             </div>
             <div className={`p-2 rounded-md ${activeIncidents.length > 0 ? "bg-red-500/10 text-red-400" : "bg-emerald-500/10 text-emerald-400"}`}>
               <AlertCircle className="w-5 h-5" />
@@ -58,11 +58,11 @@ export function AdminHome() {
           </div>
         </Card>
 
-        <Card className="p-4 bg-slate-900 border-slate-800">
+        <Card className="p-4 bg-ax-surface-1 border-ax-border">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-slate-400">Degraded Providers</p>
-              <h3 className="text-2xl font-semibold text-slate-100 mt-1">{degradedProviders.length}</h3>
+              <p className="text-sm text-ax-text-muted">Degraded Providers</p>
+              <h3 className="text-2xl font-semibold text-ax-text mt-1">{degradedProviders.length}</h3>
             </div>
             <div className={`p-2 rounded-md ${degradedProviders.length > 0 ? "bg-amber-500/10 text-amber-400" : "bg-emerald-500/10 text-emerald-400"}`}>
               <Activity className="w-5 h-5" />
@@ -70,11 +70,11 @@ export function AdminHome() {
           </div>
         </Card>
 
-        <Card className="p-4 bg-slate-900 border-slate-800">
+        <Card className="p-4 bg-ax-surface-1 border-ax-border">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm text-slate-400">Security Flags</p>
-              <h3 className="text-2xl font-semibold text-slate-100 mt-1">3</h3>
+              <p className="text-sm text-ax-text-muted">Security Flags</p>
+              <h3 className="text-2xl font-semibold text-ax-text mt-1">3</h3>
             </div>
             <div className="p-2 bg-amber-500/10 text-amber-400 rounded-md">
               <Shield className="w-5 h-5" />
@@ -85,32 +85,32 @@ export function AdminHome() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <h2 className="text-lg font-medium text-slate-200">Attention Queue</h2>
+          <h2 className="text-lg font-medium text-ax-text-secondary">Attention Queue</h2>
           <AdminAttentionQueue />
         </div>
         <div className="space-y-4">
-          <h2 className="text-lg font-medium text-slate-200">Quick Actions</h2>
-          <Card className="bg-slate-900 border-slate-800 overflow-hidden">
+          <h2 className="text-lg font-medium text-ax-text-secondary">Quick Actions</h2>
+          <Card className="bg-ax-surface-1 border-ax-border overflow-hidden">
             <div className="divide-y divide-slate-800">
-              <Link to="/app/admin/providers" className="flex items-center gap-3 p-4 hover:bg-slate-800/50 transition-colors">
-                <Activity className="w-5 h-5 text-slate-400" />
+              <Link to="/app/admin/providers" className="flex items-center gap-3 p-4 hover:bg-ax-surface-hover/50 transition-colors">
+                <Activity className="w-5 h-5 text-ax-text-muted" />
                 <div>
-                  <h4 className="text-sm font-medium text-slate-200">Manage Providers</h4>
-                  <p className="text-xs text-slate-500">Route traffic away from degraded models</p>
+                  <h4 className="text-sm font-medium text-ax-text-secondary">Manage Providers</h4>
+                  <p className="text-xs text-ax-text-muted">Route traffic away from degraded models</p>
                 </div>
               </Link>
-              <Link to="/app/admin/tenants" className="flex items-center gap-3 p-4 hover:bg-slate-800/50 transition-colors">
-                <Building2 className="w-5 h-5 text-slate-400" />
+              <Link to="/app/admin/tenants" className="flex items-center gap-3 p-4 hover:bg-ax-surface-hover/50 transition-colors">
+                <Building2 className="w-5 h-5 text-ax-text-muted" />
                 <div>
-                  <h4 className="text-sm font-medium text-slate-200">Tenant Lookup</h4>
-                  <p className="text-xs text-slate-500">Search and investigate workspace issues</p>
+                  <h4 className="text-sm font-medium text-ax-text-secondary">Tenant Lookup</h4>
+                  <p className="text-xs text-ax-text-muted">Search and investigate workspace issues</p>
                 </div>
               </Link>
-              <Link to="/app/admin/security" className="flex items-center gap-3 p-4 hover:bg-slate-800/50 transition-colors">
-                <Shield className="w-5 h-5 text-slate-400" />
+              <Link to="/app/admin/security" className="flex items-center gap-3 p-4 hover:bg-ax-surface-hover/50 transition-colors">
+                <Shield className="w-5 h-5 text-ax-text-muted" />
                 <div>
-                  <h4 className="text-sm font-medium text-slate-200">Security Review</h4>
-                  <p className="text-xs text-slate-500">Review suspicious sign-ins and abuse</p>
+                  <h4 className="text-sm font-medium text-ax-text-secondary">Security Review</h4>
+                  <p className="text-xs text-ax-text-muted">Review suspicious sign-ins and abuse</p>
                 </div>
               </Link>
             </div>

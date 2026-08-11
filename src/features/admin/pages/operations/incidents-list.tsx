@@ -20,39 +20,39 @@ export function IncidentsList() {
         description="Active and historical platform incidents."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">ID / Title</TableHead>
-              <TableHead className="text-slate-400">Severity</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Started</TableHead>
-              <TableHead className="text-slate-400">Commander</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">ID / Title</TableHead>
+              <TableHead className="text-ax-text-muted">Severity</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Started</TableHead>
+              <TableHead className="text-ax-text-muted">Commander</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={5} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : incidents?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={5} className="h-24 text-center text-ax-text-muted">
                   No incidents found.
                 </TableCell>
               </TableRow>
             ) : (
               incidents?.map((i) => (
-                <TableRow key={i.id} className="border-slate-800 hover:bg-slate-800/50 cursor-pointer group">
+                <TableRow key={i.id} className="border-ax-border hover:bg-ax-surface-hover/50 cursor-pointer group">
                   <TableCell>
                     <Link to={`/app/admin/incidents/${i.id}`} className="block">
-                      <div className="font-medium text-slate-200 group-hover:text-primary transition-colors">
+                      <div className="font-medium text-ax-text-secondary group-hover:text-primary transition-colors">
                         {i.title}
                       </div>
-                      <div className="text-xs text-slate-500">{i.id}</div>
+                      <div className="text-xs text-ax-text-muted">{i.id}</div>
                     </Link>
                   </TableCell>
                   <TableCell>
@@ -74,10 +74,10 @@ export function IncidentsList() {
                       {i.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-slate-300 text-sm">
+                  <TableCell className="text-ax-text-secondary text-sm">
                     {new Date(i.startedAt).toLocaleString()}
                   </TableCell>
-                  <TableCell className="text-slate-300 text-sm">
+                  <TableCell className="text-ax-text-secondary text-sm">
                     {i.commander?.name || "Unassigned"}
                   </TableCell>
                 </TableRow>

@@ -14,9 +14,9 @@ const buttonVariants = cva(
           "ax-btn-secondary font-medium shadow-sm",
         outline:
           "ax-btn-secondary font-medium",
-        ghost: "hover:bg-surface-hover hover:text-text-primary text-text-secondary",
+        ghost: "text-ax-text-secondary hover:bg-ax-surface-hover hover:text-ax-text transition-colors duration-200",
         danger:
-          "bg-danger text-white hover:bg-danger/90 shadow-sm",
+          "bg-danger text-white hover:bg-danger/90 shadow-sm transition-colors duration-200",
       },
       size: {
         sm: "h-8 px-3 text-xs",

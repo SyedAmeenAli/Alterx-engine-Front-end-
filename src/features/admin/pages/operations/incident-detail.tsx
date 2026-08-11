@@ -27,23 +27,23 @@ export function IncidentDetail() {
   if (isLoading) {
     return (
       <div className="p-8 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-ax-text-muted animate-spin" />
       </div>
     )
   }
 
-  if (!incident) return <div className="p-8 text-slate-400">Incident not found</div>
+  if (!incident) return <div className="p-8 text-ax-text-muted">Incident not found</div>
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-6">
-      <Link to="/app/admin/incidents" className="inline-flex items-center text-sm text-slate-400 hover:text-slate-200 transition-colors">
+      <Link to="/app/admin/incidents" className="inline-flex items-center text-sm text-ax-text-muted hover:text-ax-text-secondary transition-colors">
         <ArrowLeft className="w-4 h-4 mr-1" /> Back to Incidents
       </Link>
 
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-100">{incident.title}</h1>
+            <h1 className="text-2xl font-bold text-ax-text">{incident.title}</h1>
             <Badge variant="outline" className={
               incident.severity === "sev1" ? "bg-red-500/10 text-red-400 border-red-500/20" :
               incident.severity === "sev2" ? "bg-orange-500/10 text-orange-400 border-orange-500/20" :
@@ -60,7 +60,7 @@ export function IncidentDetail() {
               {incident.status}
             </Badge>
           </div>
-          <p className="text-slate-400 mt-1">ID: {incident.id}</p>
+          <p className="text-ax-text-muted mt-1">ID: {incident.id}</p>
         </div>
         <div>
           {incident.status !== "resolved" && (
@@ -72,29 +72,29 @@ export function IncidentDetail() {
         </div>
       </div>
 
-      <Card className="p-6 bg-slate-900 border-slate-800 space-y-6">
+      <Card className="p-6 bg-ax-surface-1 border-ax-border space-y-6">
         <div>
-          <h3 className="text-sm font-medium text-slate-400 mb-2">Summary</h3>
-          <p className="text-slate-200">{incident.summary || "No summary provided."}</p>
+          <h3 className="text-sm font-medium text-ax-text-muted mb-2">Summary</h3>
+          <p className="text-ax-text-secondary">{incident.summary || "No summary provided."}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <h3 className="text-sm font-medium text-slate-400 mb-2">Affected Systems</h3>
-            <ul className="list-disc list-inside text-slate-300">
+            <h3 className="text-sm font-medium text-ax-text-muted mb-2">Affected Systems</h3>
+            <ul className="list-disc list-inside text-ax-text-secondary">
               {incident.affectedSystems.map(s => <li key={s}>{s}</li>)}
             </ul>
           </div>
           <div>
-            <h3 className="text-sm font-medium text-slate-400 mb-2">Timeline</h3>
+            <h3 className="text-sm font-medium text-ax-text-muted mb-2">Timeline</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-400">Started</span>
-                <span className="text-slate-200">{new Date(incident.startedAt).toLocaleString()}</span>
+                <span className="text-ax-text-muted">Started</span>
+                <span className="text-ax-text-secondary">{new Date(incident.startedAt).toLocaleString()}</span>
               </div>
               {incident.resolvedAt && (
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Resolved</span>
+                  <span className="text-ax-text-muted">Resolved</span>
                   <span className="text-emerald-400">{new Date(incident.resolvedAt).toLocaleString()}</span>
                 </div>
               )}
@@ -103,8 +103,8 @@ export function IncidentDetail() {
         </div>
 
         <div>
-           <h3 className="text-sm font-medium text-slate-400 mb-2">Commander</h3>
-           <p className="text-slate-200">{incident.commander?.name || "Unassigned"}</p>
+           <h3 className="text-sm font-medium text-ax-text-muted mb-2">Commander</h3>
+           <p className="text-ax-text-secondary">{incident.commander?.name || "Unassigned"}</p>
         </div>
       </Card>
     </div>

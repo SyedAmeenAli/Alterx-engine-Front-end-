@@ -1,8 +1,10 @@
 import { type GlobalSearchResult } from "../types"
+import { mockAgents } from "./agents"
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 const mockGlobalResults: GlobalSearchResult[] = [
+  ...mockAgents.map(a => ({ id: a.id, type: "agent" as const, title: a.name, description: a.description, url: `/app/agents/${a.id}` })),
   { id: "wf_1", type: "workflow", title: "Customer Support Triage", description: "Categorize incoming tickets", url: "/app/workflows/wf_1" },
   { id: "wf_2", type: "workflow", title: "Invoice Processing", description: "Extract data from invoices", url: "/app/workflows/wf_2" },
   { id: "proj_1", type: "project", title: "Competitor Analysis", description: "Q3 Competitor tracking", url: "/app/projects/proj_1" },

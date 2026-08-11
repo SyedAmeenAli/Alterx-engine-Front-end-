@@ -6,13 +6,19 @@ import { useBuilderStore } from "../../stores/useBuilderStore"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
+import { cn } from "@/lib/utils"
 
-export function Inspector() {
+export function Inspector({ variant = "panel" }: { variant?: "panel" | "drawer" }) {
   const { selectedNodeId, nodes, setInspectorOpen, updateNodeData, onNodesChange } = useBuilderStore()
 
   const { data: nodeTypes } = useQuery({
     queryKey: queryKeys.nodeTypes.all,
     queryFn: () => api.getNodeTypes(),
+  })
+
+  const { data: agentOptions } = useQuery({
+    queryKey: queryKeys.agents.list({}),
+    queryFn: () => api.agents.list(),
   })
 
   const node = nodes.find(n => n.id === selectedNodeId)
@@ -27,18 +33,23 @@ export function Inspector() {
   }
 
   return (
-    <div className="flex h-full w-80 flex-col border-l border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border p-4">
-        <div>
-          <h3 className="font-semibold">{String(node.data.label || "Node")}</h3>
-          <p className="text-xs text-muted-foreground">{nodeDef?.name || node.type}</p>
+    <div className={cn(
+      "flex h-full min-h-0 flex-col",
+      variant === "panel" && "w-80 shrink-0 border-l border-ax-border bg-ax-surface-1"
+    )}>
+      <div className="flex items-center justify-between border-b border-ax-border p-4 shrink-0">
+        <div className="min-w-0">
+          <h3 className="font-semibold truncate">{String(node.data.label || "Node")}</h3>
+          <p className="text-xs text-muted-foreground truncate">{nodeDef?.name || node.type}</p>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => setInspectorOpen(false)}>
-          <X className="h-4 w-4" />
-        </Button>
+        {variant === "panel" && (
+          <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setInspectorOpen(false)}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 pb-8 space-y-6">
         {nodeDef?.description && (
           <p className="text-sm text-muted-foreground">{nodeDef.description}</p>
         )}
@@ -57,10 +68,17 @@ export function Inspector() {
           {nodeDef?.configSchema && Object.entries(nodeDef.configSchema).map(([key, schema]: [string, any]) => (
             <div key={key} className="space-y-2">
               <Label>{schema.label || key}</Label>
-              <Input 
+              <Input
                 value={String(node.data[key] || schema.default || "")}
                 onChange={(e) => updateNodeData(node.id, { [key]: e.target.value })}
+                list={schema.type === "agent_select" ? "agent-options" : undefined}
+                placeholder={schema.type === "agent_select" ? "e.g. ag_1" : undefined}
               />
+              {schema.type === "agent_select" && (
+                <datalist id="agent-options">
+                  {agentOptions?.map(a => <option key={a.id} value={a.id}>{a.name} ({a.status})</option>)}
+                </datalist>
+              )}
             </div>
           ))}
 

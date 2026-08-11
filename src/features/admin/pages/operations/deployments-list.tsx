@@ -35,64 +35,64 @@ export function DeploymentsList() {
         <Button disabled>New Deployment</Button>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Environment</TableHead>
-              <TableHead className="text-slate-400">Version</TableHead>
-              <TableHead className="text-slate-400">Commit</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Deployed</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Environment</TableHead>
+              <TableHead className="text-ax-text-muted">Version</TableHead>
+              <TableHead className="text-ax-text-muted">Commit</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Deployed</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : deployments?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No deployments found.
                 </TableCell>
               </TableRow>
             ) : (
               deployments?.map((d) => (
-                <TableRow key={d.id} className="border-slate-800">
+                <TableRow key={d.id} className="border-ax-border">
                   <TableCell>
                     <Badge variant="outline" className={
                       d.environment === "production" ? "bg-primary-soft text-primary border-primary" :
                       d.environment === "staging" ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
-                      "bg-slate-800 text-slate-300 border-slate-700"
+                      "bg-ax-surface-hover text-ax-text-secondary border-ax-border-strong"
                     }>
                       {d.environment}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className="font-medium text-slate-200">{d.version}</span>
+                    <span className="font-medium text-ax-text-secondary">{d.version}</span>
                   </TableCell>
                   <TableCell>
-                    <span className="font-mono text-sm text-slate-400">{d.commit}</span>
+                    <span className="font-mono text-sm text-ax-text-muted">{d.commit}</span>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={
                       d.status === "healthy" ? "text-emerald-400 border-emerald-400/20" :
                       d.status === "deploying" ? "text-primary border-primary animate-pulse" :
-                      d.status === "rolled_back" ? "text-slate-400 border-slate-700" :
+                      d.status === "rolled_back" ? "text-ax-text-muted border-ax-border-strong" :
                       "text-red-400 border-red-400/20"
                     }>
                       {d.status.replace("_", " ")}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm text-slate-300">
+                    <div className="text-sm text-ax-text-secondary">
                       {d.startedAt ? new Date(d.startedAt).toLocaleString() : 'N/A'}
                     </div>
-                    <div className="text-xs text-slate-500">{d.deployedBy?.name}</div>
+                    <div className="text-xs text-ax-text-muted">{d.deployedBy?.name}</div>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">

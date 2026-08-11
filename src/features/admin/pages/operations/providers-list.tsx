@@ -37,40 +37,40 @@ export function ProvidersList() {
         description="Monitor and manage model, compute, and storage providers."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Provider</TableHead>
-              <TableHead className="text-slate-400">Type</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Latency</TableHead>
-              <TableHead className="text-slate-400">Error Rate</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Provider</TableHead>
+              <TableHead className="text-ax-text-muted">Type</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Latency</TableHead>
+              <TableHead className="text-ax-text-muted">Error Rate</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : providers?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No providers found.
                 </TableCell>
               </TableRow>
             ) : (
               providers?.map((p) => (
-                <TableRow key={p.id} className={`border-slate-800 ${!p.enabled ? 'opacity-60' : ''}`}>
+                <TableRow key={p.id} className={`border-ax-border ${!p.enabled ? 'opacity-60' : ''}`}>
                   <TableCell>
-                    <div className="font-medium text-slate-200">{p.name}</div>
-                    <div className="text-xs text-slate-500">{p.region}</div>
+                    <div className="font-medium text-ax-text-secondary">{p.name}</div>
+                    <div className="text-xs text-ax-text-muted">{p.region}</div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize text-slate-300 border-slate-700 bg-slate-800/50">
+                    <Badge variant="outline" className="capitalize text-ax-text-secondary border-ax-border-strong bg-ax-surface-hover/50">
                       {p.type}
                     </Badge>
                   </TableCell>
@@ -79,18 +79,18 @@ export function ProvidersList() {
                       p.status === "healthy" ? "text-emerald-400 border-emerald-400/20" :
                       p.status === "degraded" ? "text-amber-400 border-amber-400/20" :
                       p.status === "outage" ? "text-red-400 border-red-400/20" :
-                      "text-slate-400 border-slate-700"
+                      "text-ax-text-muted border-ax-border-strong"
                     }>
                       {p.status}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className={`text-sm ${p.latencyMs && p.latencyMs > 1000 ? 'text-amber-400' : 'text-slate-300'}`}>
+                    <span className={`text-sm ${p.latencyMs && p.latencyMs > 1000 ? 'text-amber-400' : 'text-ax-text-secondary'}`}>
                       {p.latencyMs}ms
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className={`text-sm ${p.errorRate && p.errorRate > 1 ? 'text-red-400' : 'text-slate-300'}`}>
+                    <span className={`text-sm ${p.errorRate && p.errorRate > 1 ? 'text-red-400' : 'text-ax-text-secondary'}`}>
                       {p.errorRate}%
                     </span>
                   </TableCell>
@@ -113,7 +113,7 @@ export function ProvidersList() {
                           size="icon" 
                           title="Disable Provider"
                           onClick={() => disableMutation.mutate(p.id)}
-                          className="h-8 w-8 text-slate-400 hover:bg-red-500/10 hover:text-red-400"
+                          className="h-8 w-8 text-ax-text-muted hover:bg-red-500/10 hover:text-red-400"
                         >
                           <PowerOff className="w-4 h-4" />
                         </Button>
@@ -123,7 +123,7 @@ export function ProvidersList() {
                           size="icon" 
                           title="Enable Provider"
                           onClick={() => enableMutation.mutate(p.id)}
-                          className="h-8 w-8 text-slate-400 hover:bg-emerald-500/10 hover:text-emerald-400"
+                          className="h-8 w-8 text-ax-text-muted hover:bg-emerald-500/10 hover:text-emerald-400"
                         >
                           <Power className="w-4 h-4" />
                         </Button>

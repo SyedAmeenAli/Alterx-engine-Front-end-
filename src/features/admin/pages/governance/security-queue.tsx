@@ -32,41 +32,41 @@ export function SecurityQueue() {
         description="Review anomalous behavior and policy violations."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Issue</TableHead>
-              <TableHead className="text-slate-400">Tenant / User</TableHead>
-              <TableHead className="text-slate-400">Severity</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400">Created At</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Issue</TableHead>
+              <TableHead className="text-ax-text-muted">Tenant / User</TableHead>
+              <TableHead className="text-ax-text-muted">Severity</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted">Created At</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : items?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No security issues found.
                 </TableCell>
               </TableRow>
             ) : (
               items?.map((i) => (
-                <TableRow key={i.id} className="border-slate-800">
+                <TableRow key={i.id} className="border-ax-border">
                   <TableCell>
-                    <div className="font-medium text-slate-200">{i.title}</div>
-                    <div className="text-xs text-slate-500">{i.type.replace("_", " ")}</div>
+                    <div className="font-medium text-ax-text-secondary">{i.title}</div>
+                    <div className="text-xs text-ax-text-muted">{i.type.replace("_", " ")}</div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm text-slate-300 font-mono">{i.tenantId || "-"}</div>
-                    <div className="text-xs text-slate-500 font-mono">{i.userId || "-"}</div>
+                    <div className="text-sm text-ax-text-secondary font-mono">{i.tenantId || "-"}</div>
+                    <div className="text-xs text-ax-text-muted font-mono">{i.userId || "-"}</div>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={
@@ -82,13 +82,13 @@ export function SecurityQueue() {
                     <Badge variant="outline" className={
                       i.status === "resolved" ? "text-emerald-400 border-emerald-400/20" :
                       i.status === "investigating" ? "text-primary border-primary" :
-                      i.status === "dismissed" ? "text-slate-400 border-slate-700" :
+                      i.status === "dismissed" ? "text-ax-text-muted border-ax-border-strong" :
                       "text-amber-400 border-amber-400/20"
                     }>
                       {i.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm text-slate-400">
+                  <TableCell className="text-sm text-ax-text-muted">
                     {new Date(i.createdAt).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">

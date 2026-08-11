@@ -32,8 +32,8 @@ export function AdminAttentionQueue() {
 
   if (isLoading) {
     return (
-      <Card className="p-8 flex items-center justify-center bg-slate-900 border-slate-800">
-        <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
+      <Card className="p-8 flex items-center justify-center bg-ax-surface-1 border-ax-border">
+        <Loader2 className="w-6 h-6 text-ax-text-muted animate-spin" />
       </Card>
     )
   }
@@ -87,31 +87,31 @@ export function AdminAttentionQueue() {
 
   if (items.length === 0) {
     return (
-      <Card className="p-12 flex flex-col items-center justify-center text-center bg-slate-900 border-slate-800">
+      <Card className="p-12 flex flex-col items-center justify-center text-center bg-ax-surface-1 border-ax-border">
         <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
           <Shield className="w-6 h-6 text-emerald-400" />
         </div>
-        <h3 className="text-lg font-medium text-slate-200">Queue Empty</h3>
-        <p className="text-slate-400 mt-1 max-w-sm">No items require immediate attention. Platform operations are running smoothly.</p>
+        <h3 className="text-lg font-medium text-ax-text-secondary">Queue Empty</h3>
+        <p className="text-ax-text-muted mt-1 max-w-sm">No items require immediate attention. Platform operations are running smoothly.</p>
       </Card>
     )
   }
 
   return (
-    <Card className="bg-slate-900 border-slate-800 divide-y divide-slate-800 overflow-hidden">
+    <Card className="bg-ax-surface-1 border-ax-border divide-y divide-slate-800 overflow-hidden">
       {items.map((item) => {
         const Icon = item.icon
         return (
-          <div key={`${item.type}-${item.id}`} className="p-4 flex items-center gap-4 hover:bg-slate-800/30 transition-colors group">
+          <div key={`${item.type}-${item.id}`} className="p-4 flex items-center gap-4 hover:bg-ax-surface-hover/30 transition-colors group">
             <div className={`p-2 rounded-md ${item.bg} ${item.color} flex-shrink-0`}>
               <Icon className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h4 className="text-sm font-medium text-slate-200 truncate">{item.title}</h4>
+                <h4 className="text-sm font-medium text-ax-text-secondary truncate">{item.title}</h4>
                 <Badge variant="outline" className="text-[10px] uppercase tracking-wider">{item.type}</Badge>
               </div>
-              <p className="text-sm text-slate-400 truncate mt-1">{item.summary}</p>
+              <p className="text-sm text-ax-text-muted truncate mt-1">{item.summary}</p>
             </div>
             <div className="flex-shrink-0">
               <Button variant="ghost" size="sm" asChild className="opacity-0 group-hover:opacity-100 transition-opacity">

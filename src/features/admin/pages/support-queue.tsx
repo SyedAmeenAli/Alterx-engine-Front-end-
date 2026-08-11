@@ -40,48 +40,48 @@ export function SupportQueue() {
         </div>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Agent</TableHead>
-              <TableHead className="text-slate-400">Tenant</TableHead>
-              <TableHead className="text-slate-400">Reason</TableHead>
-              <TableHead className="text-slate-400">Scope</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Agent</TableHead>
+              <TableHead className="text-ax-text-muted">Tenant</TableHead>
+              <TableHead className="text-ax-text-muted">Reason</TableHead>
+              <TableHead className="text-ax-text-muted">Scope</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : requests?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No support requests.
                 </TableCell>
               </TableRow>
             ) : (
               requests?.map((req) => (
-                <TableRow key={req.id} className="border-slate-800">
+                <TableRow key={req.id} className="border-ax-border">
                   <TableCell>
-                    <div className="font-medium text-slate-200">{req.requestedBy.name}</div>
-                    <div className="text-xs text-slate-500">{new Date(req.requestedAt).toLocaleDateString()}</div>
+                    <div className="font-medium text-ax-text-secondary">{req.requestedBy.name}</div>
+                    <div className="text-xs text-ax-text-muted">{new Date(req.requestedAt).toLocaleDateString()}</div>
                   </TableCell>
                   <TableCell>
-                    <span className="text-slate-300 font-mono text-sm">{req.tenantId}</span>
+                    <span className="text-ax-text-secondary font-mono text-sm">{req.tenantId}</span>
                   </TableCell>
-                  <TableCell className="max-w-[200px] truncate text-slate-300" title={req.reason}>
+                  <TableCell className="max-w-[200px] truncate text-ax-text-secondary" title={req.reason}>
                     {req.reason}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {req.scope?.map(s => (
-                        <Badge key={s} variant="outline" className="text-[10px] whitespace-nowrap bg-slate-800/50">{s}</Badge>
+                        <Badge key={s} variant="outline" className="text-[10px] whitespace-nowrap bg-ax-surface-hover/50">{s}</Badge>
                       ))}
                     </div>
                   </TableCell>
@@ -89,7 +89,7 @@ export function SupportQueue() {
                     <Badge variant="outline" className={
                       req.status === "approved" ? "text-emerald-400 border-emerald-400/20" :
                       req.status === "pending" ? "text-amber-400 border-amber-400/20" :
-                      "text-slate-400 border-slate-700"
+                      "text-ax-text-muted border-ax-border-strong"
                     }>
                       {req.status}
                     </Badge>

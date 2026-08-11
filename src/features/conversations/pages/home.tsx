@@ -1,15 +1,16 @@
 import { useNavigate } from "react-router-dom"
 import { useMutation } from "@tanstack/react-query"
-import { Bot, ArrowRight, Zap, Folder, CheckSquare } from "lucide-react"
+import { Bot, ArrowRight, Zap, Folder, CheckSquare, Phone } from "lucide-react"
 import { Composer } from "@/components/conversation/Composer"
 import { api } from "@/api/client"
 import { cn } from "@/lib/utils"
 
 const INTENT_SUGGESTIONS = [
+  { label: "Create an agent", icon: Bot, href: "/app/agents/new" },
+  { label: "Create a voice agent", icon: Phone, href: "/app/agents/new?type=voice" },
   { label: "Create a new workflow for support", icon: Zap },
   { label: "Build a customer portal project", icon: Folder },
   { label: "Investigate why a run failed", icon: CheckSquare },
-  { label: "Summarize recent activity", icon: Bot },
 ]
 
 export function Home() {
@@ -59,7 +60,7 @@ export function Home() {
             {INTENT_SUGGESTIONS.map((suggestion, i) => (
               <button
                 key={i}
-                onClick={() => startConversation.mutate(suggestion.label)}
+                onClick={() => (suggestion as any).href ? navigate((suggestion as any).href) : startConversation.mutate(suggestion.label)}
                 disabled={startConversation.isPending}
                 className={cn(
                   "group flex items-center gap-3 p-3 rounded-xl border border-border bg-surface-base text-left transition-all",

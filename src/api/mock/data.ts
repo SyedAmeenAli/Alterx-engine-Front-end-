@@ -195,6 +195,18 @@ export const mockNodeTypes: NodeTypeDefinition[] = [
     }
   },
   {
+    type: "ai_invoke_agent",
+    name: "Invoke Agent",
+    description: "Calls a first-class Agent (with its own instructions, tools, and knowledge) as a step in this workflow.",
+    category: "AI",
+    inputs: [{ id: "input", name: "Input", type: "string" }],
+    outputs: [{ id: "output", name: "Output", type: "string" }],
+    configSchema: {
+      agentId: { type: "agent_select", label: "Agent (id, e.g. ag_1)", default: "" },
+      version: { type: "string", label: "Version (blank = latest)", default: "" }
+    }
+  },
+  {
     type: "ai_classify",
     name: "Classify",
     description: "Classify text into predefined categories.",

@@ -38,7 +38,7 @@ export interface Run {
   projectId?: string
   projectName?: string
   
-  mode: "workflow" | "project"
+  mode: "workflow" | "project" | "agent" | "voice_agent"
   
   status: RunStatus
   
@@ -166,6 +166,18 @@ export type Permission =
   | "admin.feature_flags.manage"
   | "support.access"
   | "support.impersonate"
+  | "agent.read"
+  | "agent.create"
+  | "agent.update"
+  | "agent.delete"
+  | "agent.activate"
+  | "agent.run"
+  | "agent.publish"
+  | "voice_agent.read"
+  | "voice_agent.create"
+  | "voice_agent.update"
+  | "voice_agent.activate"
+  | "voice_agent.run"
 
 export interface Profile {
   id: string
@@ -546,6 +558,7 @@ export interface Conversation {
   linkedWorkflowId?: string
   linkedProjectId?: string
   linkedRunId?: string
+  linkedAgentId?: string
   preview?: string
 }
 
@@ -857,7 +870,7 @@ export interface CostEstimate {
 }
 
 // --- Phase 8: Marketplace & Seller ---
-export type MarketplaceAssetType = "workflow_template" | "project_template" | "agent_pack" | "node_pack" | "knowledge_pack";
+export type MarketplaceAssetType = "workflow_template" | "project_template" | "agent_pack" | "node_pack" | "knowledge_pack" | "agent_template" | "voice_agent_template";
 
 export interface SellerSummary {
   id: string;
@@ -892,6 +905,7 @@ export interface MarketplaceAssetInstallation {
   installedVersion?: string;
   createdWorkflowId?: string;
   createdProjectId?: string;
+  createdAgentId?: string;
 }
 
 
@@ -935,7 +949,7 @@ export interface MarketplacePayout {
 
 export interface GlobalSearchResult {
   id: string;
-  type: "workflow" | "project" | "run" | "conversation" | "knowledge_source" | "connection" | "marketplace_listing";
+  type: "workflow" | "project" | "run" | "conversation" | "knowledge_source" | "connection" | "marketplace_listing" | "agent";
   title: string;
   description?: string;
   url: string;
@@ -1190,4 +1204,236 @@ export interface FeatureFlag {
   tenantIds?: string[];
   updatedAt: string;
   updatedBy: UserSummary;
+}
+
+// --- Phase 11: Agents & Voice Agents ---
+
+export type AgentStatus = "draft" | "active" | "paused" | "archived"
+export type AgentType = "general" | "voice"
+
+export interface AgentModelConfig {
+  provider: string
+  model: string
+  temperature?: number
+  maxOutputTokens?: number
+  reasoningMode?: string
+  responseFormat?: "text" | "json" | "structured"
+}
+
+export interface AgentMemoryConfig {
+  enabled: boolean
+  scope: "conversation" | "agent" | "workspace"
+  retentionDays?: number
+}
+
+export interface AgentPolicyConfig {
+  requireVerification?: boolean
+  maxToolCalls?: number
+  maxRunDurationSeconds?: number
+  allowExternalActions?: boolean
+  requireHumanApprovalFor?: string[]
+}
+
+export type AgentEscalationTrigger = "low_confidence" | "tool_failure" | "policy_boundary" | "user_request" | "high_risk_action"
+export type AgentEscalationDestination = "human_action" | "voice_transfer" | "abort"
+
+export interface AgentEscalationConfig {
+  enabled: boolean
+  triggers: AgentEscalationTrigger[]
+  destination: AgentEscalationDestination
+  notes?: string
+}
+
+export type AgentToolType = "workflow" | "connection_action" | "http" | "knowledge" | "human_action" | "internal"
+
+export interface AgentTool {
+  id: string
+  name: string
+  type: AgentToolType
+  description: string
+  connectionId?: string
+  workflowId?: string
+  enabled: boolean
+}
+
+export type VoiceTransferTrigger = "user_request" | "low_confidence" | "high_risk" | "tool_failure"
+export type VoiceTransferDestinationType = "human_action" | "queue" | "mock_phone"
+
+export interface VoiceTransferConfig {
+  enabled: boolean
+  triggers: VoiceTransferTrigger[]
+  destinationLabel?: string
+  destinationType: VoiceTransferDestinationType
+  destinationValue?: string
+}
+
+export interface VoiceAgentConfig {
+  provider?: string
+  voice: string
+  language: string
+  greeting?: string
+  inboundEnabled: boolean
+  outboundEnabled: boolean
+  interruptionEnabled?: boolean
+  endOfTurnSensitivity?: string
+  silenceTimeoutSeconds?: number
+  maxCallDurationMinutes?: number
+  channelId?: string
+  transferConfig?: VoiceTransferConfig
+}
+
+export interface Agent {
+  id: string
+  name: string
+  description?: string
+  type: AgentType
+  status: AgentStatus
+  currentVersion: number
+  instructions: string
+  modelConfig: AgentModelConfig
+  toolIds: string[]
+  workflowIds: string[]
+  knowledgeSourceIds: string[]
+  connectionIds: string[]
+  memoryConfig?: AgentMemoryConfig
+  policyConfig?: AgentPolicyConfig
+  escalationConfig?: AgentEscalationConfig
+  voiceConfig?: VoiceAgentConfig
+  createdBy: UserSummary
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AgentVersionSnapshot {
+  instructions: string
+  modelConfig: AgentModelConfig
+  toolIds: string[]
+  workflowIds: string[]
+  knowledgeSourceIds: string[]
+  connectionIds: string[]
+  memoryConfig?: AgentMemoryConfig
+  policyConfig?: AgentPolicyConfig
+  escalationConfig?: AgentEscalationConfig
+  voiceConfig?: VoiceAgentConfig
+}
+
+export type AgentVersionStatus = "draft" | "published" | "superseded"
+
+export interface AgentVersion {
+  id: string
+  agentId: string
+  version: number
+  status: AgentVersionStatus
+  summary?: string
+  createdAt: string
+  createdBy: UserSummary
+  snapshot: AgentVersionSnapshot
+}
+
+export type AgentSessionStatus = "active" | "waiting" | "completed" | "failed" | "cancelled"
+export type AgentSessionChannel = "chat" | "voice" | "whatsapp" | "api"
+
+export interface AgentSession {
+  id: string
+  agentId: string
+  channel: AgentSessionChannel
+  status: AgentSessionStatus
+  userLabel?: string
+  startedAt: string
+  endedAt?: string
+  runId?: string
+  cost?: number
+  outcome?: string
+}
+
+export interface AgentToolCall {
+  id: string
+  toolId: string
+  toolName: string
+  input?: Record<string, unknown>
+  output?: Record<string, unknown>
+  status: "running" | "completed" | "failed"
+  durationMs?: number
+}
+
+export type AgentTraceEventType =
+  | "user_message"
+  | "model_started"
+  | "knowledge_retrieval"
+  | "tool_selected"
+  | "workflow_called"
+  | "tool_completed"
+  | "verification"
+  | "agent_response"
+  | "human_action_created"
+  | "transfer_initiated"
+
+export interface AgentTraceEvent {
+  id: string
+  type: AgentTraceEventType
+  label: string
+  detail?: string
+  timestamp: string
+  toolCall?: AgentToolCall
+}
+
+export interface AgentTestResponse {
+  message: string
+  sources: ProvenanceReference[]
+  toolCalls: AgentToolCall[]
+  verification?: VerificationStatus
+  cost: number
+  trace: AgentTraceEvent[]
+  humanActionId?: string
+  status: "completed" | "waiting" | "failed"
+  errorCode?: string
+}
+
+export interface AgentReadinessCheck {
+  id: string
+  label: string
+  status: "ready" | "warning" | "required"
+  detail?: string
+}
+
+export interface AgentProposal {
+  name: string
+  instructions: string
+  model: AgentModelConfig
+  suggestedToolIds: string[]
+  suggestedWorkflowIds: string[]
+  suggestedKnowledgeSourceIds: string[]
+  suggestedEscalation: AgentEscalationConfig
+  warnings: string[]
+}
+
+export type TranscriptSpeaker = "caller" | "agent" | "system"
+
+export interface TranscriptTurn {
+  id: string
+  speaker: TranscriptSpeaker
+  text: string
+  timestamp: string
+}
+
+export type VoiceCallDirection = "inbound" | "outbound"
+export type VoiceCallStatus = "ringing" | "active" | "completed" | "failed" | "transferred" | "cancelled"
+
+export interface VoiceCallSession {
+  id: string
+  agentId: string
+  channelId: string
+  direction: VoiceCallDirection
+  status: VoiceCallStatus
+  caller?: string
+  recipient?: string
+  startedAt: string
+  endedAt?: string
+  durationSeconds?: number
+  transcript?: TranscriptTurn[]
+  toolCalls?: AgentToolCall[]
+  outcome?: string
+  cost?: number
+  runId?: string
+  transferredTo?: string
 }

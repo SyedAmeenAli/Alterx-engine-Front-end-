@@ -7,6 +7,13 @@ import { OnboardingWizard } from "@/features/onboarding/pages/onboarding-wizard"
 import { Dashboard } from "@/features/dashboard/pages"
 import { Home, ConversationsList, ConversationDetail } from "@/features/conversations/pages"
 import { EventList, EventDetail } from "@/features/events/pages"
+import { AgentsList } from "@/features/agents/pages/agents-list"
+import { AgentCreate } from "@/features/agents/pages/agent-create"
+import { AgentDetail } from "@/features/agents/pages/agent-detail"
+import { AgentTestRouter } from "@/features/agents/pages/agent-test-router"
+import { AgentVersions } from "@/features/agents/pages/agent-versions"
+import { AgentSessions } from "@/features/agents/pages/agent-sessions"
+import { AgentCallDetail } from "@/features/agents/pages/agent-call-detail"
 import { WorkflowsList } from "@/features/workflows/pages"
 import { WorkflowCreate } from "@/features/workflows/pages/workflow-create"
 import { WorkflowBuilder } from "@/features/workflows/pages/workflow-builder"
@@ -119,6 +126,13 @@ export const router = createBrowserRouter([
       { path: "", element: <Navigate to="/app/home" replace /> },
       { path: "home", element: <Home /> },
       { path: "dashboard", element: <Dashboard /> },
+      { path: "agents", element: <RequirePermission permission="agent.read"><AgentsList /></RequirePermission> },
+      { path: "agents/new", element: <RequirePermission permission="agent.create"><AgentCreate /></RequirePermission> },
+      { path: "agents/:agentId", element: <RequirePermission permission="agent.read"><AgentDetail /></RequirePermission> },
+      { path: "agents/:agentId/test", element: <RequirePermission permission="agent.run"><AgentTestRouter /></RequirePermission> },
+      { path: "agents/:agentId/versions", element: <RequirePermission permission="agent.read"><AgentVersions /></RequirePermission> },
+      { path: "agents/:agentId/sessions", element: <RequirePermission permission="agent.read"><AgentSessions /></RequirePermission> },
+      { path: "agents/:agentId/calls/:callId", element: <RequirePermission permission="agent.read"><AgentCallDetail /></RequirePermission> },
       { path: "workflows", element: <WorkflowsList /> },
       { 
         path: "workflows/new", 

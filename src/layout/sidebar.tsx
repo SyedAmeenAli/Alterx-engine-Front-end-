@@ -16,7 +16,8 @@ import {
   SquareTerminal,
   Home,
   Inbox,
-  Store
+  Store,
+  Bot
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { WorkspaceSwitcher } from "./workspace-switcher"
@@ -47,6 +48,7 @@ const getNavGroups = (t: any) => [
   {
     label: "Build",
     items: [
+      { name: t("sidebar.agents", "Agents"), href: "/app/agents", icon: Bot },
       { name: t("sidebar.workflows", "Workflows"), href: "/app/workflows", icon: GitGraph },
       { name: t("sidebar.projects", "Projects"), href: "/app/projects", icon: FolderDot },
     ],

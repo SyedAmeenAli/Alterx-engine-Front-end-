@@ -19,7 +19,10 @@ import { BillingOpsService } from "./services/billing-ops"
 import { MarketplaceAdminService } from "./services/marketplace-admin"
 import { FeatureFlagsService } from "./services/feature-flags"
 import { SupportAccessService } from "./services/support-access"
-import { 
+import { agentsService, agentBuilderService, mockModelProvidersService } from "./services/agents"
+import { agentSessionsService } from "./services/agent-sessions"
+import { voiceAgentsService } from "./services/voice-agents"
+import {
   mockWorkflows, mockRuns, mockDashboardSummary, 
   mockWorkspaces, mockMembers, mockProfile, mockSessions, delay,
   mockNodeTypes, mockProjects, mockArtifacts,
@@ -508,7 +511,7 @@ class ApiClient {
     return conv
   }
 
-  async createConversation(data: { type: string; title: string; linkedWorkflowId?: string; linkedProjectId?: string; linkedRunId?: string }): Promise<Conversation> {
+  async createConversation(data: { type: string; title: string; linkedWorkflowId?: string; linkedProjectId?: string; linkedRunId?: string; linkedAgentId?: string }): Promise<Conversation> {
     await delay(MOCK_DELAY)
     const conv: Conversation = {
       id: `conv_${Date.now()}`,
@@ -521,6 +524,7 @@ class ApiClient {
       linkedWorkflowId: data.linkedWorkflowId,
       linkedProjectId: data.linkedProjectId,
       linkedRunId: data.linkedRunId,
+      linkedAgentId: data.linkedAgentId,
       preview: "New conversation started."
     }
     mockConversations.push(conv)
@@ -1079,6 +1083,11 @@ export const api = Object.assign(apiClient, {
   notifications: notificationsService,
   discovery: discoveryService,
   benchmarks: benchmarksService,
+  agents: agentsService,
+  agentBuilder: agentBuilderService,
+  agentSessions: agentSessionsService,
+  voiceAgents: voiceAgentsService,
+  modelProviders: mockModelProvidersService,
   admin: {
     tenants: new AdminTenantsService(),
     users: new AdminUsersService(),

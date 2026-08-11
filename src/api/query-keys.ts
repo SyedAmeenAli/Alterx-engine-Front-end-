@@ -147,6 +147,21 @@ export const queryKeys = {
   },
   globalSearch: (query: string) => ["globalSearch", query] as const,
 
+  // Phase 11
+  agents: {
+    list: (filters?: any) => ["agents", "list", filters] as const,
+    detail: (id: string) => ["agents", "detail", id] as const,
+    versions: (id: string) => ["agents", "versions", id] as const,
+    sessions: (id: string) => ["agents", "sessions", id] as const,
+  },
+  agentTools: {
+    list: ["agentTools", "list"] as const,
+  },
+  voiceAgents: {
+    calls: (agentId: string) => ["voiceAgents", "calls", agentId] as const,
+    callDetail: (callId: string) => ["voiceAgents", "callDetail", callId] as const,
+  },
+
   // Phase 9
   notifications: {
     list: ["notifications", "list"] as const,

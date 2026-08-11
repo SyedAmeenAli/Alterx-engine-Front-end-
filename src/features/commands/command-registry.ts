@@ -33,6 +33,13 @@ export const defaultCommands: CommandItem[] = [
     execute: () => { window.location.href = "/app/home" }
   },
   {
+    id: "nav_agents",
+    label: "Open Agent Library",
+    type: "navigation",
+    permission: "agent.read",
+    execute: () => { window.location.href = "/app/agents" }
+  },
+  {
     id: "nav_workflows",
     label: "Go to Workflows",
     type: "navigation",
@@ -73,6 +80,20 @@ export const defaultCommands: CommandItem[] = [
     label: "Open Settings",
     type: "navigation",
     execute: () => { window.location.href = "/app/settings/profile" }
+  },
+  {
+    id: "action_new_agent",
+    label: "Create agent",
+    type: "create",
+    permission: "agent.create",
+    execute: () => { window.location.href = "/app/agents/new" }
+  },
+  {
+    id: "action_new_voice_agent",
+    label: "Create voice agent",
+    type: "create",
+    permission: "voice_agent.create",
+    execute: () => { window.location.href = "/app/agents/new?type=voice" }
   },
   {
     id: "action_new_workflow",

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useParams, Link } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, ExternalLink, Workflow, Folder, Terminal, Loader2 } from "lucide-react"
+import { ArrowLeft, ExternalLink, Workflow, Folder, Terminal, Loader2, Bot } from "lucide-react"
 import { api } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
 import { Composer } from "@/components/conversation/Composer"
@@ -23,6 +23,12 @@ export function ConversationDetail() {
     queryKey: queryKeys.conversations.messages(conversationId!),
     queryFn: () => api.getConversationMessages(conversationId!),
     enabled: !!conversationId
+  })
+
+  const { data: linkedAgent } = useQuery({
+    queryKey: queryKeys.agents.detail(conversation?.linkedAgentId || ""),
+    queryFn: () => api.agents.get(conversation!.linkedAgentId!),
+    enabled: !!conversation?.linkedAgentId,
   })
 
   const sendMessage = useMutation({
@@ -132,11 +138,25 @@ export function ConversationDetail() {
       </div>
 
       {/* Context Panel */}
-      {(conversation.linkedWorkflowId || conversation.linkedProjectId || conversation.linkedRunId) && (
+      {(conversation.linkedWorkflowId || conversation.linkedProjectId || conversation.linkedRunId || conversation.linkedAgentId) && (
         <div className="hidden lg:block w-80 border-l border-border bg-surface-base overflow-auto p-6">
           <h3 className="text-sm font-medium mb-4">Context</h3>
-          
+
           <div className="space-y-3">
+            {conversation.linkedAgentId && linkedAgent && (
+              <Link to={`/app/agents/${conversation.linkedAgentId}`} className="block group">
+                <div className="p-3 rounded-lg border border-border hover:border-primary/50 transition-colors space-y-1">
+                  <div className="flex items-center gap-2 text-primary">
+                    <Bot className="h-4 w-4" />
+                    <span className="text-sm font-medium">{linkedAgent.name}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">Status: {linkedAgent.status} · Model: {linkedAgent.modelConfig.model}</div>
+                  <div className="text-xs text-muted-foreground">{linkedAgent.knowledgeSourceIds.length} knowledge · {linkedAgent.toolIds.length} tools</div>
+                  <div className="text-xs text-primary flex items-center gap-1 pt-1"><ExternalLink className="h-3 w-3" /> Open agent</div>
+                </div>
+              </Link>
+            )}
+
             {conversation.linkedWorkflowId && (
               <Link to={`/app/workflows/${conversation.linkedWorkflowId}`} className="block group">
                 <div className="p-3 rounded-lg border border-border hover:border-primary/50 transition-colors">

@@ -5,8 +5,9 @@ import { type NodeTypeDefinition } from "@/api/types"
 import { useQuery } from "@tanstack/react-query"
 import { api } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
+import { cn } from "@/lib/utils"
 
-export function NodePalette() {
+export function NodePalette({ variant = "panel" }: { variant?: "panel" | "drawer" }) {
   const [search, setSearch] = React.useState("")
   const { data: nodeTypes } = useQuery({
     queryKey: queryKeys.nodeTypes.all,
@@ -38,8 +39,11 @@ export function NodePalette() {
   }, [filteredNodes])
 
   return (
-    <div className="flex h-full w-64 flex-col border-r border-border bg-surface">
-      <div className="p-4 border-b border-border">
+    <div className={cn(
+      "flex h-full min-h-0 flex-col",
+      variant === "panel" && "w-72 shrink-0 border-r border-ax-border bg-ax-surface-1"
+    )}>
+      <div className="p-4 border-b border-ax-border shrink-0">
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -50,7 +54,7 @@ export function NodePalette() {
           />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 pb-8 space-y-6">
         {Array.from(groupedNodes.entries()).map(([category, nodes]) => (
           <div key={category} className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{category}</h4>

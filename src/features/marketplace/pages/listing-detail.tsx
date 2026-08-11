@@ -25,7 +25,12 @@ export function ListingDetailPage() {
 
   const installMutation = useMutation({
     mutationFn: () => listing?.pricing.type === "free" ? api.marketplace.install(listingId!) : api.marketplace.purchase(listingId!),
-    onSuccess: () => {
+    onSuccess: (result: any) => {
+      if (result?.createdAgentId) {
+        alert(`Installed! A draft agent "${listing?.title}" was created — configure connections and channels before activating.`)
+        navigate(`/app/agents/${result.createdAgentId}`)
+        return
+      }
       alert(listing?.pricing.type === "free" ? "Installed successfully (Mock)" : "Purchase complete. Template added to My Assets (Mock).")
       navigate("/app/marketplace/my-assets")
     }

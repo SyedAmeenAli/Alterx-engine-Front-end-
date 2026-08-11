@@ -27,43 +27,43 @@ export function MarketplaceAdmin() {
         description="Review submitted assets, agents, and workflows for public listing."
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-ax-surface-1 border border-ax-border rounded-lg overflow-hidden">
         <Table>
-          <TableHeader className="bg-slate-950/50">
-            <TableRow className="border-slate-800">
-              <TableHead className="text-slate-400">Listing</TableHead>
-              <TableHead className="text-slate-400">Seller</TableHead>
-              <TableHead className="text-slate-400">Type</TableHead>
-              <TableHead className="text-slate-400">Risk Score</TableHead>
-              <TableHead className="text-slate-400">Status</TableHead>
-              <TableHead className="text-slate-400 text-right">Actions</TableHead>
+          <TableHeader className="bg-ax-bg/50">
+            <TableRow className="border-ax-border">
+              <TableHead className="text-ax-text-muted">Listing</TableHead>
+              <TableHead className="text-ax-text-muted">Seller</TableHead>
+              <TableHead className="text-ax-text-muted">Type</TableHead>
+              <TableHead className="text-ax-text-muted">Risk Score</TableHead>
+              <TableHead className="text-ax-text-muted">Status</TableHead>
+              <TableHead className="text-ax-text-muted text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
             ) : reviews?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-500">
+                <TableCell colSpan={6} className="h-24 text-center text-ax-text-muted">
                   No pending reviews.
                 </TableCell>
               </TableRow>
             ) : (
               reviews?.map((r) => (
-                <TableRow key={r.id} className="border-slate-800">
+                <TableRow key={r.id} className="border-ax-border">
                   <TableCell>
-                    <div className="font-medium text-slate-200">{r.listingName}</div>
-                    <div className="text-xs text-slate-500">{new Date(r.submittedAt).toLocaleDateString()}</div>
+                    <div className="font-medium text-ax-text-secondary">{r.listingName}</div>
+                    <div className="text-xs text-ax-text-muted">{new Date(r.submittedAt).toLocaleDateString()}</div>
                   </TableCell>
                   <TableCell>
-                    <span className="text-slate-300">{r.sellerName}</span>
+                    <span className="text-ax-text-secondary">{r.sellerName}</span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="bg-slate-800 text-slate-300 border-slate-700 capitalize">
+                    <Badge variant="outline" className="bg-ax-surface-hover text-ax-text-secondary border-ax-border-strong capitalize">
                       {r.assetType}
                     </Badge>
                   </TableCell>

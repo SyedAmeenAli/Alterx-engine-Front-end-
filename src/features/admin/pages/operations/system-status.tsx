@@ -30,17 +30,17 @@ export function SystemStatusPage() {
 
       <div className="space-y-6">
         <div>
-          <h2 className="text-lg font-medium text-slate-200 mb-4">Internal Components</h2>
+          <h2 className="text-lg font-medium text-ax-text-secondary mb-4">Internal Components</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {internalComponents.map((c) => {
               const Icon = c.icon
               return (
-                <Card key={c.name} className="p-4 bg-slate-900 border-slate-800 flex items-center justify-between">
+                <Card key={c.name} className="p-4 bg-ax-surface-1 border-ax-border flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-slate-800 rounded-md">
-                      <Icon className="w-5 h-5 text-slate-400" />
+                    <div className="p-2 bg-ax-surface-hover rounded-md">
+                      <Icon className="w-5 h-5 text-ax-text-muted" />
                     </div>
-                    <span className="font-medium text-slate-200">{c.name}</span>
+                    <span className="font-medium text-ax-text-secondary">{c.name}</span>
                   </div>
                   <Badge variant="outline" className={
                     c.status === "healthy" ? "text-emerald-400 border-emerald-400/20" :
@@ -56,37 +56,37 @@ export function SystemStatusPage() {
         </div>
 
         <div>
-          <h2 className="text-lg font-medium text-slate-200 mb-4">External Providers</h2>
+          <h2 className="text-lg font-medium text-ax-text-secondary mb-4">External Providers</h2>
           {isLoading ? (
             <div className="p-8 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
+              <Loader2 className="w-6 h-6 text-ax-text-muted animate-spin" />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {providers?.map((p) => (
-                <Card key={p.id} className="p-4 bg-slate-900 border-slate-800">
+                <Card key={p.id} className="p-4 bg-ax-surface-1 border-ax-border">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h4 className="font-medium text-slate-200">{p.name}</h4>
-                      <p className="text-xs text-slate-500 capitalize">{p.type}</p>
+                      <h4 className="font-medium text-ax-text-secondary">{p.name}</h4>
+                      <p className="text-xs text-ax-text-muted capitalize">{p.type}</p>
                     </div>
                     <Badge variant="outline" className={
                       p.status === "healthy" ? "text-emerald-400 border-emerald-400/20" :
                       p.status === "degraded" ? "text-amber-400 border-amber-400/20" :
                       p.status === "outage" ? "text-red-400 border-red-400/20" :
-                      "text-slate-400 border-slate-700"
+                      "text-ax-text-muted border-ax-border-strong"
                     }>
                       {p.status}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-4 text-xs mt-4">
                     <div className="flex flex-col">
-                      <span className="text-slate-500">Latency</span>
-                      <span className={`font-medium ${p.latencyMs && p.latencyMs > 1000 ? 'text-amber-400' : 'text-slate-300'}`}>{p.latencyMs}ms</span>
+                      <span className="text-ax-text-muted">Latency</span>
+                      <span className={`font-medium ${p.latencyMs && p.latencyMs > 1000 ? 'text-amber-400' : 'text-ax-text-secondary'}`}>{p.latencyMs}ms</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-slate-500">Error Rate</span>
-                      <span className={`font-medium ${p.errorRate && p.errorRate > 1 ? 'text-red-400' : 'text-slate-300'}`}>{p.errorRate}%</span>
+                      <span className="text-ax-text-muted">Error Rate</span>
+                      <span className={`font-medium ${p.errorRate && p.errorRate > 1 ? 'text-red-400' : 'text-ax-text-secondary'}`}>{p.errorRate}%</span>
                     </div>
                   </div>
                 </Card>

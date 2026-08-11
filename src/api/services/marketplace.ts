@@ -1,4 +1,5 @@
 import { type MarketplaceListing, type MarketplaceAssetInstallation, type MarketplaceReview } from "../types"
+import { agentsService } from "./agents"
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -74,6 +75,42 @@ const mockListings: MarketplaceListing[] = [
     status: "published",
     createdAt: "2026-04-12T00:00:00Z",
     updatedAt: "2026-05-30T00:00:00Z"
+  },
+  {
+    id: "mkt_5",
+    slug: "customer-support-agent-template",
+    title: "Customer Support Agent",
+    shortDescription: "A ready-to-configure agent that resolves support questions and escalates refunds.",
+    description: "Ships with support-oriented instructions, a knowledge retrieval tool, and an escalation policy for refund requests above policy limits. Requires a Slack connection for notifications and at least one knowledge source.",
+    assetType: "agent_template",
+    category: "Customer Support",
+    seller: { id: "sel_1", displayName: "AlterX Labs", rating: 4.9 },
+    pricing: { type: "free" },
+    rating: 4.8,
+    reviewCount: 64,
+    installCount: 2100,
+    tags: ["agent", "support"],
+    status: "published",
+    createdAt: "2026-05-01T00:00:00Z",
+    updatedAt: "2026-08-01T00:00:00Z"
+  },
+  {
+    id: "mkt_6",
+    slug: "ai-receptionist-voice-template",
+    title: "AI Receptionist",
+    shortDescription: "A voice agent template that greets callers and routes them to the right place.",
+    description: "Includes greeting, English/Hindi voice behavior presets, and human transfer configuration. Requires a connected Voice Channel before activation.",
+    assetType: "voice_agent_template",
+    category: "Customer Support",
+    seller: { id: "sel_1", displayName: "AlterX Labs", rating: 4.9 },
+    pricing: { type: "free" },
+    rating: 4.6,
+    reviewCount: 21,
+    installCount: 540,
+    tags: ["voice", "receptionist"],
+    status: "published",
+    createdAt: "2026-06-10T00:00:00Z",
+    updatedAt: "2026-08-05T00:00:00Z"
   }
 ]
 
@@ -131,8 +168,22 @@ export const marketplaceService = {
     const q = query.toLowerCase()
     return mockListings.filter(l => l.title.toLowerCase().includes(q) || l.tags.includes(q))
   },
-  install: async (_id: string) => {
+  install: async (id: string) => {
     await delay(1200)
+    const listing = mockListings.find(l => l.id === id || l.slug === id)
+    if (listing?.assetType === "agent_template" || listing?.assetType === "voice_agent_template") {
+      const agent = await agentsService.create({
+        name: listing.title,
+        type: listing.assetType === "voice_agent_template" ? "voice" : "general",
+        description: `Installed from Marketplace: ${listing.title}`,
+        instructions: listing.description,
+      })
+      mockMyAssets.unshift({
+        id: "inst_" + Date.now(), listingId: listing.id, workspaceId: "ws_default",
+        installedAt: new Date().toISOString(), installedVersion: "1.0.0", createdAgentId: agent.id,
+      })
+      return { success: true, createdAgentId: agent.id }
+    }
     return { success: true }
   },
   purchase: async (_id: string) => {

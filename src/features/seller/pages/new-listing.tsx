@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useState, useEffect } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { api } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
@@ -14,7 +14,14 @@ import { Loader2 } from "lucide-react"
 export function NewListingPage() {
   const [searchParams] = useSearchParams()
   const workflowId = searchParams.get("workflowId")
-  
+  const agentId = searchParams.get("agentId")
+
+  const { data: agent } = useQuery({
+    queryKey: queryKeys.agents.detail(agentId || ""),
+    queryFn: () => api.agents.get(agentId!),
+    enabled: !!agentId,
+  })
+
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   
@@ -22,13 +29,25 @@ export function NewListingPage() {
   const [shortDescription, setShortDescription] = useState("")
   const [description, setDescription] = useState("")
   const [category, setCategory] = useState("Productivity")
-  
+
+  useEffect(() => {
+    if (agent && !title) {
+      setTitle(agent.name)
+      setShortDescription(agent.description || `${agent.type === "voice" ? "Voice agent" : "Agent"} template`)
+      setDescription(agent.instructions)
+    }
+  }, [agent]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const assetType = agentId
+    ? (agent?.type === "voice" ? "voice_agent_template" : "agent_template")
+    : (workflowId ? "workflow_template" : "project_template")
+
   const mutation = useMutation({
     mutationFn: () => api.seller.listings.create({
       title, shortDescription, description, category,
-      assetType: workflowId ? "workflow_template" : "project_template",
+      assetType,
       pricing: { type: "free" },
-      tags: ["template"]
+      tags: agentId ? ["agent", "template"] : ["template"]
     }),
     onSuccess: (newListing) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.seller.listings })
@@ -54,6 +73,11 @@ export function NewListingPage() {
             {workflowId && (
               <div className="bg-primary/10 text-primary px-3 py-2 rounded-md text-sm mb-4">
                 Publishing workflow template for ID: {workflowId}
+              </div>
+            )}
+            {agentId && (
+              <div className="bg-primary/10 text-primary px-3 py-2 rounded-md text-sm mb-4">
+                Publishing {agent?.type === "voice" ? "voice agent" : "agent"} template for: {agent?.name || agentId}. Connections and channels are replaced with requirements — no credentials are packaged.
               </div>
             )}
             <div className="space-y-2">
