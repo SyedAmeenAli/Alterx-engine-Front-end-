@@ -19,6 +19,8 @@ import { BillingOpsService } from "./services/billing-ops"
 import { MarketplaceAdminService } from "./services/marketplace-admin"
 import { FeatureFlagsService } from "./services/feature-flags"
 import { SupportAccessService } from "./services/support-access"
+import { isLiveApi } from "./http"
+import * as live from "./live"
 import { 
   mockWorkflows, mockRuns, mockDashboardSummary, 
   mockWorkspaces, mockMembers, mockProfile, mockSessions, delay,
@@ -44,6 +46,7 @@ const MOCK_DELAY = 600
 
 class ApiClient {
   async getDashboardSummary(): Promise<DashboardSummary> {
+    if (isLiveApi) return live.getDashboardSummary(mockDashboardSummary)
     await delay(MOCK_DELAY)
     if (typeof window !== "undefined" && window.location.search.includes("mockError=dashboard")) {
       throw new Error("Failed to load dashboard summary")
@@ -52,16 +55,19 @@ class ApiClient {
   }
 
   async getWorkflows(): Promise<Workflow[]> {
+    if (isLiveApi) return live.getWorkflows()
     await delay(MOCK_DELAY)
     return mockWorkflows
   }
 
   async getRuns(): Promise<Run[]> {
+    if (isLiveApi) return live.getRuns()
     await delay(MOCK_DELAY)
     return mockRuns
   }
 
   async getRun(id: string): Promise<Run> {
+    if (isLiveApi) return live.getRun(id)
     await delay(MOCK_DELAY)
     const run = mockRuns.find(r => r.id === id)
     if (!run) throw new Error("Run not found")
@@ -69,10 +75,12 @@ class ApiClient {
   }
 
   async stopRun(_id: string): Promise<void> {
+    if (isLiveApi) return live.stopRun(_id)
     await delay(MOCK_DELAY)
   }
 
   async retryRun(_id: string): Promise<Run> {
+    if (isLiveApi) return live.retryRun(_id)
     await delay(MOCK_DELAY)
     return {
       ...mockRuns[0],
@@ -90,11 +98,13 @@ class ApiClient {
   }
 
   async getRunArtifacts(runId: string): Promise<Artifact[]> {
+    if (isLiveApi) return live.getArtifactsByRun(runId)
     await delay(MOCK_DELAY)
     return mockArtifacts.filter(a => a.runId === runId)
   }
 
   async getArtifact(id: string): Promise<Artifact> {
+    if (isLiveApi) return live.getArtifact(id)
     await delay(MOCK_DELAY)
     const art = mockArtifacts.find(a => a.id === id)
     if (!art) throw new Error("Artifact not found")
@@ -103,11 +113,13 @@ class ApiClient {
 
   // Workspaces
   async getWorkspaces(): Promise<Workspace[]> {
+    if (isLiveApi) return live.getWorkspaces()
     await delay(MOCK_DELAY)
     return mockWorkspaces
   }
 
   async createWorkspace(data: { name: string; slug: string }): Promise<Workspace> {
+    if (isLiveApi) return live.createWorkspace(data)
     await delay(MOCK_DELAY)
     return {
       id: `ws_${Date.now()}`,
@@ -120,6 +132,7 @@ class ApiClient {
   }
 
   async updateWorkspace(id: string, data: Partial<Workspace>): Promise<Workspace> {
+    if (isLiveApi) return live.updateWorkspace(id, data)
     await delay(MOCK_DELAY)
     const ws = mockWorkspaces.find(w => w.id === id)
     if (!ws) throw new Error("Workspace not found")
@@ -136,11 +149,13 @@ class ApiClient {
 
   // Members
   async getMembers(_workspaceId: string): Promise<Member[]> {
+    if (isLiveApi) return live.getMembers()
     await delay(MOCK_DELAY)
     return mockMembers
   }
 
   async inviteMember(_workspaceId: string, email: string, role: WorkspaceRole): Promise<Member> {
+    if (isLiveApi) return live.inviteMember(email, role)
     await delay(MOCK_DELAY)
     return {
       id: `usr_${Date.now()}`,
@@ -157,6 +172,7 @@ class ApiClient {
   }
 
   async removeMember(_workspaceId: string, _memberId: string): Promise<void> {
+    if (isLiveApi) return live.removeMember(_memberId)
     await delay(MOCK_DELAY)
   }
 
@@ -166,6 +182,7 @@ class ApiClient {
 
   // Settings: Profile
   async getProfile(): Promise<Profile> {
+    if (isLiveApi) return live.getProfile(mockProfile)
     await delay(MOCK_DELAY)
     return mockProfile
   }
@@ -182,11 +199,13 @@ class ApiClient {
 
   // Settings: Sessions
   async getSessions(): Promise<Session[]> {
+    if (isLiveApi) return live.getSessions()
     await delay(MOCK_DELAY)
     return mockSessions
   }
 
   async revokeSession(_sessionId: string): Promise<void> {
+    if (isLiveApi) return live.revokeSession(_sessionId)
     await delay(MOCK_DELAY)
   }
 
@@ -212,6 +231,7 @@ class ApiClient {
 
   // Workflows (Builder phase)
   async getWorkflow(id: string): Promise<Workflow> {
+    if (isLiveApi) return live.getWorkflow(id)
     await delay(MOCK_DELAY)
     const wf = mockWorkflows.find(w => w.id === id)
     if (!wf) throw new Error("Workflow not found")
@@ -219,6 +239,14 @@ class ApiClient {
   }
 
   async compileWorkflow(_data: { goal: string; answers: any }): Promise<{ workflow: Workflow, explanation: string, warnings: any[], questions: any[] }> {
+    if (isLiveApi) {
+      return {
+        workflow: await live.createWorkflow(_data.goal),
+        explanation: "Workflow created by platform-api.",
+        warnings: [],
+        questions: [],
+      }
+    }
     await delay(MOCK_DELAY * 2)
     const newWorkflow = {
       ...mockWorkflows[0],
@@ -235,33 +263,49 @@ class ApiClient {
   }
 
   async activateWorkflow(_id: string): Promise<void> {
+    if (isLiveApi) {
+      await live.workflowAction(_id, "activate")
+      return
+    }
     await delay(MOCK_DELAY)
   }
 
   async pauseWorkflow(_id: string): Promise<void> {
+    if (isLiveApi) {
+      await live.workflowAction(_id, "pause")
+      return
+    }
     await delay(MOCK_DELAY)
   }
 
   async resumeWorkflow(_id: string): Promise<void> {
+    if (isLiveApi) {
+      await live.workflowAction(_id, "resume")
+      return
+    }
     await delay(MOCK_DELAY)
   }
 
   async saveWorkflowGraph(_id: string, _graph: { nodes: any[], edges: any[] }): Promise<void> {
+    if (isLiveApi) return live.saveWorkflowGraph(_id, _graph)
     await delay(MOCK_DELAY)
   }
 
   async simulateWorkflow(_id: string, _input: any): Promise<any> {
+    if (isLiveApi) return live.workflowAction(_id, "simulate", _input)
     await delay(MOCK_DELAY * 3)
     return { status: "success", steps: [] }
   }
 
   // Projects
   async getProjects(): Promise<Project[]> {
+    if (isLiveApi) return live.getProjects()
     await delay(MOCK_DELAY)
     return mockProjects
   }
 
   async getProject(id: string): Promise<Project> {
+    if (isLiveApi) return live.getProject(id)
     await delay(MOCK_DELAY)
     const proj = mockProjects.find(p => p.id === id)
     if (!proj) throw new Error("Project not found")
@@ -269,6 +313,14 @@ class ApiClient {
   }
 
   async compileProjectBrief(data: { goal: string }): Promise<ProjectBrief> {
+    if (isLiveApi) {
+      const project = await live.createProject(data.goal)
+      return project.brief ?? {
+        goal: data.goal,
+        primaryUsers: "",
+        coreCapabilities: [],
+      }
+    }
     await delay(MOCK_DELAY * 2)
     return {
       goal: data.goal,
@@ -278,15 +330,21 @@ class ApiClient {
   }
 
   async approveProjectPlan(_id: string): Promise<void> {
+    if (isLiveApi) {
+      await live.approveProjectPlan(_id)
+      return
+    }
     await delay(MOCK_DELAY)
   }
 
   async startProjectBuild(_id: string): Promise<{ runId: string }> {
+    if (isLiveApi) return live.startProjectBuild(_id)
     await delay(MOCK_DELAY)
     return { runId: "run_01JAX77P" } // Mapped to our project run scenario
   }
 
   async getProjectBuild(id: string): Promise<Run> {
+    if (isLiveApi) return live.getProjectBuild(id)
     await delay(MOCK_DELAY)
     // Find the run associated with this project (mocking)
     const run = mockRuns.find(r => r.projectId === id)
@@ -295,6 +353,7 @@ class ApiClient {
   }
 
   async getProjectFiles(_id: string): Promise<ProjectFile[]> {
+    if (isLiveApi) return live.getProjectFiles(_id)
     await delay(MOCK_DELAY)
     return [
       { id: "f_1", path: "src", name: "src", type: "directory" },
@@ -307,6 +366,7 @@ class ApiClient {
   }
 
   async getProjectChanges(_id: string): Promise<ProjectFile[]> {
+    if (isLiveApi) return live.getProjectFiles(_id)
     await delay(MOCK_DELAY)
     return [
       { id: "f_6", path: "src/main.tsx", name: "main.tsx", type: "file", language: "typescript", status: "modified", content: "- import { App } from './App'\n+ import { App } from './app/App'" },
@@ -314,6 +374,7 @@ class ApiClient {
   }
 
   async getProjectTests(_id: string): Promise<TestResult[]> {
+    if (isLiveApi) return live.getProjectTests(_id)
     await delay(MOCK_DELAY)
     return [
       { id: "t_1", name: "Authentication renders", status: "passed", durationMs: 145 },
@@ -324,6 +385,7 @@ class ApiClient {
   }
 
   async getProjectAudit(_id: string): Promise<{ category: string, status: string, message: string }[]> {
+    if (isLiveApi) return live.getProjectAudit(_id)
     await delay(MOCK_DELAY)
     return [
       { category: "TypeScript", status: "pass", message: "No TypeScript errors detected." },
@@ -333,6 +395,7 @@ class ApiClient {
   }
 
   async getProjectPreview(_id: string): Promise<{ url: string, status: string }> {
+    if (isLiveApi) return live.getProjectPreview(_id)
     await delay(MOCK_DELAY)
     return { url: "about:blank", status: "ready" }
   }
@@ -618,11 +681,13 @@ class ApiClient {
 
   // Phase 6: Triggers
   async getTriggers(workflowId: string): Promise<Trigger[]> {
+    if (isLiveApi) return live.getTriggers(workflowId)
     await delay(MOCK_DELAY)
     return mockTriggers.filter(t => t.workflowId === workflowId)
   }
 
   async getTrigger(id: string): Promise<Trigger> {
+    if (isLiveApi) return live.getTrigger(id)
     await delay(MOCK_DELAY)
     const t = mockTriggers.find(t => t.id === id)
     if (!t) throw new Error("Trigger not found")
@@ -630,6 +695,7 @@ class ApiClient {
   }
 
   async createTrigger(data: Partial<Trigger>): Promise<Trigger> {
+    if (isLiveApi) return live.createTrigger(data)
     await delay(MOCK_DELAY)
     const t: Trigger = {
       id: `trg_${Date.now()}`,
@@ -647,6 +713,7 @@ class ApiClient {
   }
 
   async updateTrigger(id: string, data: Partial<Trigger>): Promise<Trigger> {
+    if (isLiveApi) return live.updateTrigger(id, data)
     await delay(MOCK_DELAY)
     const t = mockTriggers.find(t => t.id === id)
     if (!t) throw new Error("Trigger not found")
@@ -655,6 +722,7 @@ class ApiClient {
   }
 
   async testTrigger(id: string): Promise<{ success: boolean; message: string; eventId?: string }> {
+    if (isLiveApi) return live.testTrigger(id)
     await delay(MOCK_DELAY * 2)
     const t = mockTriggers.find(t => t.id === id)
     if (!t) throw new Error("Trigger not found")
@@ -668,6 +736,7 @@ class ApiClient {
   }
 
   async enableTrigger(id: string): Promise<Trigger> {
+    if (isLiveApi) return live.enableTrigger(id)
     await delay(MOCK_DELAY)
     const t = mockTriggers.find(t => t.id === id)
     if (!t) throw new Error("Trigger not found")
@@ -680,6 +749,7 @@ class ApiClient {
   }
 
   async disableTrigger(id: string): Promise<Trigger> {
+    if (isLiveApi) return live.disableTrigger(id)
     await delay(MOCK_DELAY)
     const t = mockTriggers.find(t => t.id === id)
     if (!t) throw new Error("Trigger not found")
@@ -696,12 +766,14 @@ class ApiClient {
 
   // Phase 6: Webhooks
   async getWebhooks(): Promise<WebhookEndpoint[]> {
+    if (isLiveApi) return live.getWebhooks()
     await delay(MOCK_DELAY)
     return mockWebhooks
   }
 
   // Phase 6: Events
   async getEvents(filters?: any): Promise<IncomingEvent[]> {
+    if (isLiveApi) return live.getEvents(filters)
     await delay(MOCK_DELAY)
     let events = [...mockEvents]
     if (filters?.source) events = events.filter(e => e.source === filters.source)
@@ -710,6 +782,7 @@ class ApiClient {
   }
 
   async getEvent(id: string): Promise<IncomingEvent> {
+    if (isLiveApi) return live.getEvent(id)
     await delay(MOCK_DELAY)
     const e = mockEvents.find(e => e.id === id)
     if (!e) throw new Error("Event not found")
@@ -723,6 +796,7 @@ class ApiClient {
 
   // Phase 6: Dashboard Aggregates
   async getDashboardOverview(): Promise<DashboardOverview> {
+    if (isLiveApi) return live.getDashboardOverview(mockDashboardOverview)
     await delay(MOCK_DELAY)
     return mockDashboardOverview
   }

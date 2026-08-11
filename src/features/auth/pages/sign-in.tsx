@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { delay } from "@/api/mock/data"
 
 export function SignIn() {
   const navigate = useNavigate()
@@ -27,11 +26,12 @@ export function SignIn() {
 
   async function onSubmit() {
     setIsSubmitting(true)
-    // Simulate API call
-    await delay(800)
-    signIn()
-    navigate("/app/dashboard")
-    setIsSubmitting(false)
+    try {
+      await signIn()
+      navigate("/app/dashboard")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
