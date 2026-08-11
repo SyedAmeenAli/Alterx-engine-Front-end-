@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "./http"
+import { apiPost, mutationKey } from "./http"
 
 const verifierKey = "alterx_pkce_verifier"
 const stateKey = "alterx_pkce_state"
@@ -19,7 +19,6 @@ export async function startLogin() {
   const response = await fetch("/api/v1/auth/login", {
     method: "POST",
     credentials: "include",
-    redirect: "manual",
     headers: {
       "Accept": "application/json, application/problem+json",
       "Content-Type": "application/json",
@@ -27,8 +26,8 @@ export async function startLogin() {
     body: JSON.stringify({ redirectUri, state, codeChallenge }),
   })
 
-  const location = response.headers.get("Location")
-  if (location) {
+  if (response.ok) {
+    const { url: location } = (await response.json()) as { url: string }
     const url = new URL(location)
     if (url.hostname === "mock.identity.local") {
       await completeLogin({ code: "user:00000000-0000-7000-8000-000000000101", state })
@@ -52,8 +51,14 @@ export async function completeLogin(query: { code?: string | null; state?: strin
   }
 
   const redirectUri = `${window.location.origin}/auth/callback`
-  await apiGet<AuthSession>(
-    `/api/v1/auth/callback?code=${encodeURIComponent(query.code)}&redirect_uri=${encodeURIComponent(redirectUri)}&code_verifier=${encodeURIComponent(verifier)}`,
+  // /api/v1/signup finds-or-creates the user/tenant/workspace and issues the
+  // session in one atomic, idempotent step, so it handles both first-time and
+  // returning Google sign-ins -- the plain /api/v1/auth/callback route assumes
+  // the user already exists and has nowhere to provision a brand-new one.
+  await apiPost<AuthSession>(
+    "/api/v1/signup",
+    { code: query.code, redirectUri, codeVerifier: verifier },
+    { idempotencyKey: mutationKey("signup") },
   )
 
   sessionStorage.removeItem(verifierKey)
