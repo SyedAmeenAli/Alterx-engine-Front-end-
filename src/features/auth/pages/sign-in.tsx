@@ -115,7 +115,13 @@ export function SignIn() {
           </div>
         </div>
 
-        <Button variant="outline" type="button" className="w-full" disabled={isSubmitting}>
+        <Button
+          variant="outline"
+          type="button"
+          className="w-full"
+          disabled={isSubmitting}
+          onClick={onSubmit}
+        >
           Google
         </Button>
       </CardContent>
