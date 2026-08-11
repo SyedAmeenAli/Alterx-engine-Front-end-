@@ -3,6 +3,7 @@ import { AppShell } from "@/layout/app-shell"
 import { AuthLayout } from "@/layout/auth-layout"
 import { SignIn } from "@/features/auth/pages/sign-in"
 import { SignUp } from "@/features/auth/pages/sign-up"
+import { AuthCallback } from "@/features/auth/pages/auth-callback"
 import { OnboardingWizard } from "@/features/onboarding/pages/onboarding-wizard"
 import { Dashboard } from "@/features/dashboard/pages"
 import { Home, ConversationsList, ConversationDetail } from "@/features/conversations/pages"
@@ -105,6 +106,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "sign-in", element: <SignIn /> },
       { path: "sign-up", element: <SignUp /> },
+      { path: "callback", element: <AuthCallback /> },
       { path: "", element: <Navigate to="/auth/sign-in" replace /> },
     ],
   },
