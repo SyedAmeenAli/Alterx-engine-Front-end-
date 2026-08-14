@@ -12,42 +12,35 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
   const [comment, setComment] = React.useState("")
   
   const claimMutation = useMutation({
-    mutationFn: () => (api as any).claimHumanAction(action.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
-    }
-  })
-
-  const releaseMutation = useMutation({
-    mutationFn: () => (api as any).releaseHumanAction(action.id),
+    mutationFn: () => api.claimHumanAction(action.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
     }
   })
 
   const approveMutation = useMutation({
-    mutationFn: () => (api as any).approveHumanAction(action.id, { comment }),
+    mutationFn: () => api.approveHumanAction(action.id, { comment }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
     }
   })
 
   const rejectMutation = useMutation({
-    mutationFn: () => (api as any).rejectHumanAction(action.id, { comment }),
+    mutationFn: () => api.rejectHumanAction(action.id, { comment }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
     }
   })
   
   const answerMutation = useMutation({
-    mutationFn: () => (api as any).answerHumanAction(action.id, { comment }),
+    mutationFn: () => api.answerHumanAction(action.id, { comment }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
     }
   })
 
   const resolveMutation = useMutation({
-    mutationFn: () => (api as any).resolveHumanAction(action.id, { comment }),
+    mutationFn: () => api.resolveHumanAction(action.id, { comment }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.humanActions.detail(action.id) })
     }
@@ -65,7 +58,7 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
             <CheckCircle className="h-5 w-5 text-success" />
           </div>
           <div>
-            <h3 className="font-semibold text-text-primary">Resolved: {action.resolution}</h3>
+            <h3 className="font-semibold text-text-primary">Resolved</h3>
             <p className="text-sm text-text-muted">
               By {action.resolvedBy?.name || "System"} on {action.resolvedAt ? new Date(action.resolvedAt).toLocaleString() : "Unknown"}
             </p>
@@ -91,12 +84,15 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
     )
   }
 
+  const isApproval = action.type === "approval"
+  const needsClaim = !isApproval && action.status === "open"
+
   return (
     <div className="rounded-xl border border-border bg-surface shadow-sm">
       <div className="border-b border-border p-4 px-6 font-medium">Action Required</div>
       
       <div className="p-6">
-        {action.status === "open" ? (
+        {needsClaim ? (
           <div className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
               <Hand className="h-6 w-6 text-primary" />
@@ -113,7 +109,7 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
               Claim Action
             </Button>
           </div>
-        ) : isClaimedByOther ? (
+        ) : isClaimedByOther && !isApproval ? (
           <div className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-warning/10">
               <Lock className="h-6 w-6 text-warning" />
@@ -125,12 +121,11 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-text-muted">You have claimed this action.</span>
-              <Button variant="ghost" size="sm" onClick={() => releaseMutation.mutate()} disabled={releaseMutation.isPending}>
-                Release
-              </Button>
-            </div>
+            {!isApproval && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-text-muted">You have claimed this action.</span>
+              </div>
+            )}
             
             <div className="space-y-2">
               <label className="text-sm font-medium">Comments (optional)</label>
@@ -189,3 +184,4 @@ export function DecisionPanel({ action }: { action: HumanAction }) {
     </div>
   )
 }
+

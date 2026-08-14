@@ -240,12 +240,26 @@ class ApiClient {
 
   async compileWorkflow(_data: { goal: string; answers: any }): Promise<{ workflow: Workflow, explanation: string, warnings: any[], questions: any[] }> {
     if (isLiveApi) {
+      const newWorkflow = await live.createWorkflow(_data.goal);
+      const planRes = await live.workflowAction(newWorkflow.id, "plan", { goal: _data.goal, answers: _data.answers }) as any;
+      
+      if (planRes.type === "clarification") {
+        return {
+          workflow: newWorkflow,
+          explanation: "I need more details to compile the workflow.",
+          warnings: [],
+          questions: planRes.questions,
+        };
+      }
+      
+      // Successfully compiled - fetch the latest workflow object to get the DAG
+      const updatedWorkflow = await live.getWorkflow(newWorkflow.id);
       return {
-        workflow: await live.createWorkflow(_data.goal),
-        explanation: "Workflow created by platform-api.",
+        workflow: updatedWorkflow,
+        explanation: "Workflow compiled successfully.",
         warnings: [],
         questions: [],
-      }
+      };
     }
     await delay(MOCK_DELAY * 2)
     const newWorkflow = {
@@ -402,6 +416,7 @@ class ApiClient {
 
   // Human Actions
   async getHumanActions(filters?: any): Promise<HumanAction[]> {
+    if (isLiveApi) return live.getHumanActions(filters)
     await delay(MOCK_DELAY)
     let actions = [...mockHumanActions]
     if (filters?.status) actions = actions.filter(a => a.status === filters.status)
@@ -410,6 +425,7 @@ class ApiClient {
   }
 
   async getHumanAction(id: string): Promise<HumanAction> {
+    if (isLiveApi) return live.getHumanAction(id)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")
@@ -417,6 +433,7 @@ class ApiClient {
   }
 
   async claimHumanAction(id: string): Promise<HumanAction> {
+    if (isLiveApi) return live.claimHumanAction(id)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")
@@ -427,17 +444,8 @@ class ApiClient {
     return action
   }
 
-  async releaseHumanAction(id: string): Promise<HumanAction> {
-    await delay(MOCK_DELAY)
-    const action = mockHumanActions.find(a => a.id === id)
-    if (!action) throw new Error("Human action not found")
-    action.status = "open"
-    action.claimedBy = undefined
-    action.claimedAt = undefined
-    return action
-  }
-
-  async approveHumanAction(id: string, _payload?: any): Promise<HumanAction> {
+  async approveHumanAction(id: string, payload?: any): Promise<HumanAction> {
+    if (isLiveApi) return live.approveHumanAction(id, payload)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")
@@ -448,7 +456,8 @@ class ApiClient {
     return action
   }
 
-  async rejectHumanAction(id: string, _payload?: any): Promise<HumanAction> {
+  async rejectHumanAction(id: string, payload?: any): Promise<HumanAction> {
+    if (isLiveApi) return live.rejectHumanAction(id, payload)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")
@@ -459,7 +468,8 @@ class ApiClient {
     return action
   }
 
-  async answerHumanAction(id: string, _payload: any): Promise<HumanAction> {
+  async answerHumanAction(id: string, payload: any): Promise<HumanAction> {
+    if (isLiveApi) return live.answerHumanAction(id, payload)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")
@@ -470,7 +480,8 @@ class ApiClient {
     return action
   }
 
-  async resolveHumanAction(id: string, _payload?: any): Promise<HumanAction> {
+  async resolveHumanAction(id: string, payload?: any): Promise<HumanAction> {
+    if (isLiveApi) return live.resolveHumanAction(id, payload)
     await delay(MOCK_DELAY)
     const action = mockHumanActions.find(a => a.id === id)
     if (!action) throw new Error("Human action not found")

@@ -16,6 +16,10 @@ import type {
   Workflow,
   Workspace,
   WorkspaceRole,
+  HumanAction,
+  HumanActionType,
+  HumanActionStatus,
+  HumanActionPriority,
 } from "./types"
 
 type AnyRecord = Record<string, any>
@@ -500,4 +504,115 @@ function asDate(value: unknown) {
 
 function slugify(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
+}
+
+export async function getHumanActions(filters?: any): Promise<HumanAction[]> {
+  const query = new URLSearchParams()
+  if (filters?.status) query.set("status", filters.status)
+  // Action centre handles filtering by type implicitly via source_type, but here we just fetch everything and filter if needed, or rely on API.
+  // We'll hit the main action centre endpoint.
+  const body = await apiGet<unknown>(`/api/v1/action-centre?${query.toString()}`)
+  const items = asArray(body, "data")
+  let actions = items.map(mapHumanAction)
+  if (filters?.type) {
+    actions = actions.filter((a) => a.type === filters.type)
+  }
+  return actions
+}
+
+export async function getHumanAction(id: string): Promise<HumanAction> {
+  // We don't know the exact type from just the ID to hit the specialized endpoint directly without knowing its source,
+  // but usually we get it from the list. However, if we must fetch one by ID, we'd have to try each or rely on a list filter.
+  // Wait, does the backend have a generic `GET /api/v1/action-centre/:id`? No.
+  // So we fetch the list and find it.
+  const actions = await getHumanActions()
+  const action = actions.find((a) => a.id === id)
+  if (!action) throw new Error("Human action not found")
+  return action
+}
+
+export async function approveHumanAction(id: string, payload?: any): Promise<HumanAction> {
+  const body = await apiPost<unknown>(`/api/v1/approvals/${encodeURIComponent(id)}/actions/approve`, {
+    note: payload?.comment,
+  })
+  return mapHumanAction({ source_type: "approval", item: body })
+}
+
+export async function rejectHumanAction(id: string, payload?: any): Promise<HumanAction> {
+  const body = await apiPost<unknown>(`/api/v1/approvals/${encodeURIComponent(id)}/actions/reject`, {
+    note: payload?.comment,
+  })
+  return mapHumanAction({ source_type: "approval", item: body })
+}
+
+export async function claimHumanAction(id: string): Promise<HumanAction> {
+  // Clarifications use 'assign' to claim. Escalations use 'claim'.
+  // We determine type by fetching the action first if needed, but in the UI we usually know it.
+  const action = await getHumanAction(id)
+  if (action.type === "clarification") {
+    const body = await apiPost<unknown>(`/api/v1/clarifications/${encodeURIComponent(id)}/actions/assign`)
+    return mapHumanAction({ source_type: "clarification", item: body })
+  } else if (action.type === "escalation") {
+    const body = await apiPost<unknown>(`/api/v1/escalations/${encodeURIComponent(id)}/actions/claim`, {})
+    return mapHumanAction({ source_type: "escalation", item: body })
+  }
+  throw new Error("Cannot claim this type of action")
+}
+
+export async function resolveHumanAction(id: string, payload?: any): Promise<HumanAction> {
+  const body = await apiPost<unknown>(`/api/v1/escalations/${encodeURIComponent(id)}/actions/resolve`, {
+    note: payload?.comment,
+  })
+  return mapHumanAction({ source_type: "escalation", item: body })
+}
+
+export async function answerHumanAction(id: string, payload?: any): Promise<HumanAction> {
+  const action = await getHumanAction(id)
+  const runId = action.runId
+  if (!runId) throw new Error("Cannot answer clarification: missing runId")
+  const body = await apiPost<unknown>(
+    `/api/v1/runs/${encodeURIComponent(runId)}/clarifications/${encodeURIComponent(id)}/answer`,
+    { note: payload?.comment }
+  )
+  return mapHumanAction({ source_type: "clarification", item: body })
+}
+
+function mapHumanAction(wrapper: unknown): HumanAction {
+  const record = wrapper as AnyRecord
+  const type = String(record.source_type ?? "approval") as HumanActionType
+  const item = record.item as AnyRecord ?? record // Fallback if directly passing item
+
+  const requestedAction = item.requested_action as AnyRecord | undefined
+  const title = String(item.title ?? requestedAction?.title ?? (type === "approval" ? "Pending Approval" : type === "clarification" ? "Clarification Required" : "Escalation"))
+  
+  return {
+    id: asString(item.id),
+    type,
+    status: mapHumanActionStatus(item.status),
+    priority: String(item.priority ?? "normal") as HumanActionPriority,
+    title,
+    description: item.description ?? requestedAction?.description ?? item.decision_note ?? item.note,
+    workspaceId: asString(item.workspace_id ?? item.tenant_id ?? ""),
+    runId: asString(item.run_id ?? ""),
+    workflowId: item.workflow_id,
+    workflowName: item.workflow_name ?? "Unknown Workflow",
+    projectId: item.project_id,
+    projectName: item.project_name,
+    nodeId: item.node_execution_id,
+    nodeName: item.node_name ?? "Node",
+    createdAt: asDate(item.requested_at ?? item.created_at ?? item.createdAt),
+    dueAt: item.expiry_at ? asDate(item.expiry_at) : undefined,
+    claimedBy: item.assigned_to ? { id: item.assigned_to, name: "Assigned User" } : undefined,
+    claimedAt: item.assigned_at ? asDate(item.assigned_at) : undefined,
+    resolvedBy: item.decided_by ? { id: item.decided_by, name: "Approver" } : undefined,
+    resolvedAt: item.decided_at ? asDate(item.decided_at) : undefined,
+  }
+}
+
+function mapHumanActionStatus(value: unknown): HumanActionStatus {
+  if (value === "pending" || value === "open") return "open"
+  if (value === "claimed" || value === "assigned") return "claimed"
+  if (value === "approved" || value === "rejected" || value === "answered" || value === "resolved") return "resolved"
+  if (value === "expired" || value === "cancelled") return "expired"
+  return "open"
 }

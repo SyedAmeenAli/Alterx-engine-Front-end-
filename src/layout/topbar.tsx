@@ -17,8 +17,14 @@ import { NotificationPopover } from "@/features/notifications/components/notific
 import { KeyboardShortcutsDialog } from "@/features/commands/components/keyboard-shortcuts-dialog"
 import { useTranslation } from "react-i18next"
 
+function initials(value: string | undefined) {
+  if (!value) return "AX"
+  const parts = value.split(/[\s@.]+/).filter(Boolean)
+  return parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "AX"
+}
+
 export function Topbar() {
-  const { signOut } = useAuth()
+  const { signOut, user } = useAuth()
   const { setTheme } = useTheme()
   const { t, i18n } = useTranslation("common")
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
@@ -84,16 +90,16 @@ export function Topbar() {
               <button className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-primary/20 text-primary text-xs font-semibold">
-                    AX
+                    {initials(user?.name ?? user?.email)}
                   </AvatarFallback>
                 </Avatar>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <div className="flex flex-col space-y-1 p-2">
-                <p className="text-sm font-medium leading-none">Admin User</p>
+                <p className="text-sm font-medium leading-none">{user?.name || user?.email || "Signed in"}</p>
                 <p className="text-xs leading-none text-text-muted">
-                  admin@alterx.local
+                  {user?.email ?? ""}
                 </p>
               </div>
               <DropdownMenuSeparator />

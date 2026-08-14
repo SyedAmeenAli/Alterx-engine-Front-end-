@@ -6,7 +6,9 @@ import { useQuery } from "@tanstack/react-query"
 import { api } from "@/api/client"
 import { queryKeys } from "@/api/query-keys"
 import { Badge } from "@/components/ui/badge"
-import { ShieldCheck, ServerCrash, RotateCcw, FastForward, Play, Database } from "lucide-react"
+import { ShieldCheck, ServerCrash, RotateCcw, FastForward, Play, Database, Key } from "lucide-react"
+import { useState } from "react"
+import { Input } from "@/components/ui/input"
 
 export function RunInspector() {
   const { nodeExecutions, selectedNodeId, setSelectedNodeId } = useRunStreamStore()
@@ -76,6 +78,18 @@ export function RunInspector() {
                     <div className="p-3 bg-warning/10 text-warning border border-warning/20 rounded-lg text-sm mb-2 flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4" />
                       Connection Degraded: Required credentials may be expired or invalid.
+                    </div>
+                  )}
+                  {String(node.error.message).includes("CREDENTIAL_MISSING") && (
+                    <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-3">
+                      <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                        <Key className="h-4 w-4" />
+                        Credential Required
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        This node requires a credential to proceed. Please provide the secret value to resume execution.
+                      </p>
+                      <CredentialResumeForm runId={node.runId} nodeId={node.nodeId} />
                     </div>
                   )}
                   <div className="bg-destructive/10 p-3 rounded-lg border border-destructive/20 text-sm text-destructive font-mono break-all">
@@ -192,5 +206,52 @@ function NodeVerificationContent({ runId, nodeId }: { runId: string, nodeId: str
         ))}
       </div>
     </div>
+  )
+}
+
+function CredentialResumeForm({ runId, nodeId }: { runId: string, nodeId: string }) {
+  const [secret, setSecret] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!secret.trim()) return
+
+    setLoading(true)
+    setError(null)
+    
+    try {
+      const res = await fetch(`/api/v1/runs/${runId}/nodes/${nodeId}/credentials`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ connector: "generic", value: secret })
+      })
+      if (!res.ok) {
+        throw new Error("Failed to submit credential")
+      }
+      setSecret("")
+    } catch (err: any) {
+      setError(err.message || "An error occurred")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex gap-2">
+      <Input
+        type="password"
+        placeholder="Enter secret..."
+        value={secret}
+        onChange={(e) => setSecret(e.target.value)}
+        className="flex-1 h-8 text-xs"
+        disabled={loading}
+      />
+      <Button type="submit" size="sm" className="h-8 text-xs" disabled={loading || !secret.trim()}>
+        {loading ? "Saving..." : "Resume"}
+      </Button>
+      {error && <div className="text-destructive text-xs w-full mt-1">{error}</div>}
+    </form>
   )
 }

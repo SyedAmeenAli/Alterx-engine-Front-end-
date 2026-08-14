@@ -8,11 +8,19 @@ export function AuthCallback() {
   const navigate = useNavigate()
   const { refresh } = useAuth()
   const [error, setError] = React.useState<string | null>(null)
+  const startedRef = React.useRef(false)
 
   React.useEffect(() => {
     let active = true
 
     async function finish() {
+      // React 18 StrictMode double-invokes effects in dev, and the OAuth
+      // code/state in the URL don't change between the two runs -- without
+      // this guard, completeLogin() fires twice with two different
+      // idempotency keys (mutationKey() is random per call), so the backend
+      // can't dedupe them and ends up creating two real accounts.
+      if (startedRef.current) return
+      startedRef.current = true
       try {
         await completeLogin({
           code: params.get("code"),
