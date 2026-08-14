@@ -240,12 +240,26 @@ class ApiClient {
 
   async compileWorkflow(_data: { goal: string; answers: any }): Promise<{ workflow: Workflow, explanation: string, warnings: any[], questions: any[] }> {
     if (isLiveApi) {
+      const newWorkflow = await live.createWorkflow(_data.goal);
+      const planRes = await live.workflowAction(newWorkflow.id, "plan", { goal: _data.goal, answers: _data.answers }) as any;
+      
+      if (planRes.type === "clarification") {
+        return {
+          workflow: newWorkflow,
+          explanation: "I need more details to compile the workflow.",
+          warnings: [],
+          questions: planRes.questions,
+        };
+      }
+      
+      // Successfully compiled - fetch the latest workflow object to get the DAG
+      const updatedWorkflow = await live.getWorkflow(newWorkflow.id);
       return {
-        workflow: await live.createWorkflow(_data.goal),
-        explanation: "Workflow created by platform-api.",
+        workflow: updatedWorkflow,
+        explanation: "Workflow compiled successfully.",
         warnings: [],
         questions: [],
-      }
+      };
     }
     await delay(MOCK_DELAY * 2)
     const newWorkflow = {

@@ -4,6 +4,7 @@ import { Sidebar } from "./sidebar"
 import { Topbar } from "./topbar"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { useOnboarding } from "@/features/onboarding/hooks/useOnboarding"
+import { isLiveApi } from "@/api/http"
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -15,9 +16,22 @@ function ScrollToTop() {
 }
 
 export function AppShell() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, validated, validate } = useAuth()
   const { completed } = useOnboarding()
   const location = useLocation()
+
+  useEffect(() => {
+    if (isLiveApi && !validated) {
+      void validate()
+    }
+  }, [validated, validate])
+
+  // Wait for the real cookie to be confirmed against the backend before
+  // trusting the localStorage flag -- it only records that sign-in once
+  // succeeded, not that the session is still valid right now.
+  if (isLiveApi && !validated) {
+    return null
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/auth/sign-in" state={{ from: location }} replace />

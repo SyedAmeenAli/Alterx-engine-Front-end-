@@ -1,10 +1,21 @@
-import { apiPost, mutationKey } from "./http"
+import { apiGet, apiPost, mutationKey } from "./http"
 
 const verifierKey = "alterx_pkce_verifier"
 const stateKey = "alterx_pkce_state"
 
 export interface AuthSession {
   userId: string
+}
+
+export interface CurrentUser {
+  userId: string
+  tenantId: string
+  email: string
+  name: string
+}
+
+export async function getCurrentUser() {
+  return apiGet<CurrentUser>("/api/v1/auth/me")
 }
 
 export async function startLogin() {
